@@ -1,0 +1,66 @@
+<UserControl x:Class="TctFinance.Controls.MonthlyBarChart"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="{DynamicResource PanelBrush}"
+            BorderBrush="{DynamicResource LineBrush}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="18">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="Income vs expenses by month"
+                           FontSize="15"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource AccentBrush}"/>
+                <TextBlock x:Name="SubtitleText"
+                           FontSize="11.5"
+                           Foreground="{DynamicResource MutedBrush}"
+                           Margin="0,2,0,12"/>
+            </StackPanel>
+
+            <TextBlock x:Name="EmptyText"
+                       Grid.Row="1"
+                       Text="No chart data for this view"
+                       FontSize="12"
+                       Foreground="{DynamicResource MutedBrush}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Margin="0,36"
+                       Visibility="Collapsed"/>
+
+            <Grid x:Name="BarsHost" Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="165"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0"
+                        BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="2,0,2,4">
+                    <Grid x:Name="BarsGrid"/>
+                </Border>
+                <Grid x:Name="LabelsGrid" Grid.Row="1" Margin="2,4,2,0"/>
+            </Grid>
+
+            <StackPanel x:Name="LegendBar"
+                        Grid.Row="2"
+                        Orientation="Horizontal"
+                        Margin="0,10,0,0">
+                <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                    <Border Width="10" Height="10" CornerRadius="2" Background="#0b2a5b" Margin="0,0,6,0"/>
+                    <TextBlock Text="Income" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="10" Height="10" CornerRadius="2" Background="#38bdf8" Margin="0,0,6,0"/>
+                    <TextBlock Text="Expenses" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

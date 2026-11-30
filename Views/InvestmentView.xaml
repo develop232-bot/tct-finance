@@ -1,0 +1,179 @@
+<UserControl x:Class="TctFinance.Views.InvestmentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:TctFinance.Controls">
+    <StackPanel>
+        <!-- 1. Add Investment Form Card -->
+        <Border Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="Add investment" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,12"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="90"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Date" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <DatePicker x:Name="DateInput" FontSize="12"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Branch" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="BranchInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Type" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="TypeInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="Amount (₹)" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="AmtInput" FontSize="12" Padding="8,6" Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource InkBrush}" BorderBrush="{DynamicResource LineBrush}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="8">
+                        <TextBlock Text="Description" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="NoteInput" FontSize="12" Padding="8,6" Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource InkBrush}" BorderBrush="{DynamicResource LineBrush}"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="10"
+                            Content="+ Add"
+                            Click="AddInvestment_Click"
+                            VerticalAlignment="Bottom"
+                            Height="32"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Background="{DynamicResource AccentBrush}"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 2. Upload Excel Card -->
+        <Border Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="Upload from Excel" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button Content="📊 Download Excel format"
+                            Click="DownloadTemplate_Click"
+                            Padding="12,6"
+                            Margin="0,0,8,0"
+                            FontSize="12"
+                            Background="{DynamicResource InputBgBrush}"
+                            Foreground="{DynamicResource InkBrush}"
+                            BorderBrush="{DynamicResource LineBrush}"
+                            BorderThickness="1"
+                            Cursor="Hand"/>
+                    <Button Content="Choose file"
+                            Click="UploadExcel_Click"
+                            Padding="14,6"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Background="{DynamicResource AccentBrush}"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
+                </StackPanel>
+                <TextBlock x:Name="UploadMsgText"
+                           Text="Download the format, fill in details, then upload the file here."
+                           FontSize="11.5"
+                           Foreground="{DynamicResource MutedBrush}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 3. Investment by Type Pie Chart -->
+        <ctrl:PieChartCard x:Name="InvestmentPieChart" Margin="0,0,0,14"/>
+
+        <!-- 4. Investments List Table -->
+        <Border Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18">
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <TextBlock Text="Investments List" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource InkBrush}"/>
+                    <TextBlock x:Name="CountCtxText" FontSize="12" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+
+                <DataGrid x:Name="InvestmentsGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{DynamicResource LineBrush}"
+                          Background="Transparent"
+                          RowBackground="Transparent"
+                          BorderThickness="0"
+                          CanUserAddRows="False"
+                          MaxHeight="380">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="100"/>
+                        <DataGridTextColumn Header="Branch" Binding="{Binding Branch}" Width="110"/>
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="180"/>
+                        <DataGridTextColumn Header="Description" Binding="{Binding NoteDisplay}" Width="*"/>
+                        <DataGridTextColumn Header="Amount" Binding="{Binding AmtFmt}" Width="130">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource ExpBrush}"/>
+                                    <Setter Property="Padding" Value="6,4"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTemplateColumn Header="" Width="45">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="✕" Tag="{Binding Id}" Click="DeleteInvestment_Click" Background="Transparent" BorderThickness="0" Foreground="#f43f5e" FontWeight="Bold" Cursor="Hand"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock x:Name="EmptyTableText"
+                           Text="No investments for this view"
+                           FontSize="12"
+                           Foreground="{DynamicResource MutedBrush}"
+                           HorizontalAlignment="Center"
+                           Margin="0,24"
+                           Visibility="Collapsed"/>
+
+                <Border Background="{DynamicResource SoftBrush}"
+                        BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="10,8"
+                        Margin="0,6,0,0">
+                    <Grid>
+                        <TextBlock x:Name="FooterLabelText" Text="Total" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource InkBrush}"/>
+                        <TextBlock x:Name="FooterTotalText" Text="₹0" FontSize="13" FontWeight="ExtraBold" Foreground="{DynamicResource ExpBrush}" HorizontalAlignment="Right" Margin="0,0,48,0"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

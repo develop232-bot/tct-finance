@@ -1,0 +1,329 @@
+<UserControl x:Class="TctFinance.Views.IncomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:TctFinance.Controls">
+    <StackPanel>
+        <!-- 1. Add Income Form Card -->
+        <Border Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Add income" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,12"/>
+
+                <!-- Row 1: Shared Date + Type of Income + Note + Add -->
+                <WrapPanel Orientation="Horizontal">
+                    <StackPanel Width="135" Margin="0,0,10,10">
+                        <TextBlock Text="Date" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <DatePicker x:Name="DateInput" FontSize="12"/>
+                    </StackPanel>
+
+                    <StackPanel Width="145" Margin="0,0,10,10">
+                        <TextBlock Text="Type of Income" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="TypeOfIncomeInput" FontSize="12" Padding="8,6" SelectionChanged="TypeOfIncome_SelectionChanged">
+                            <ComboBoxItem Content="By Client" IsSelected="True"/>
+                            <ComboBoxItem Content="By Candidate"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- BY CLIENT FIELDS (direct children of WrapPanel for smooth 2-row flow) -->
+                    <StackPanel x:Name="CfCat" Width="170" Margin="0,0,10,10">
+                        <TextBlock Text="Category" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="ClientCatInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CfClient" Width="160" Margin="0,0,10,10">
+                        <TextBlock Text="Client Co Name" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="ClientCoInput" IsEditable="True" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CfCountry" Width="125" Margin="0,0,10,10">
+                        <TextBlock Text="Country" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="ClientCountryInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CfCandCount" Width="130" Margin="0,0,10,10">
+                        <TextBlock Text="Number of candidates" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="CandCountInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CfCur" Width="165" Margin="0,0,10,10">
+                        <TextBlock Text="Currency" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CurrencyInput" FontSize="12" Padding="8,6" SelectionChanged="CurrencyInput_SelectionChanged"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CfFamt" Width="135" Margin="0,0,10,10">
+                        <TextBlock Text="Amount (in currency)" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="ForeignAmtInput" FontSize="12" Padding="8,6" TextChanged="ForeignOrRate_Changed"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CfRate" Width="125" Margin="0,0,10,10">
+                        <TextBlock Text="Rate (₹ per 1 unit)" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="RateInput" FontSize="12" Padding="8,6" TextChanged="ForeignOrRate_Changed"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CfInr" Width="135" Margin="0,0,10,10">
+                        <TextBlock Text="Amount in INR" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="InrAmtDisplay" IsReadOnly="True" FontSize="12" Padding="8,6" FontWeight="Bold" Background="{DynamicResource SoftBrush}"/>
+                    </StackPanel>
+
+                    <!-- BY CANDIDATE FIELDS (direct children of WrapPanel) -->
+                    <StackPanel x:Name="CdCat" Width="180" Margin="0,0,10,10" Visibility="Collapsed">
+                        <TextBlock Text="Category" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CandCatInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CdClient" Width="150" Margin="0,0,10,10" Visibility="Collapsed">
+                        <TextBlock Text="Client name" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CandClientInput" IsEditable="True" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CdCountry" Width="120" Margin="0,0,10,10" Visibility="Collapsed">
+                        <TextBlock Text="Country" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="CandCountryInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CdCand" Width="150" Margin="0,0,10,10" Visibility="Collapsed">
+                        <TextBlock Text="Candidate Name" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="CandNameInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CdSrc" Width="115" Margin="0,0,10,10" Visibility="Collapsed">
+                        <TextBlock Text="Source" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="SourceInput" FontSize="12" Padding="8,6" SelectionChanged="SourceInput_SelectionChanged">
+                            <ComboBoxItem Content="Direct" IsSelected="True"/>
+                            <ComboBoxItem Content="Subagent"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel x:Name="RecruiterWrap" Width="140" Margin="0,0,10,10" Visibility="Collapsed">
+                        <TextBlock Text="Recruiter name" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="RecruiterInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SubagentWrap" Width="140" Margin="0,0,10,10" Visibility="Collapsed">
+                        <TextBlock Text="Subagent name" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="SubagentInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CdBd" Width="130" Margin="0,0,10,10" Visibility="Collapsed">
+                        <TextBlock Text="BD Name" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="BdInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CdAmt" Width="120" Margin="0,0,10,10" Visibility="Collapsed">
+                        <TextBlock Text="Amount (₹)" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="CandAmtInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel Width="160" Margin="0,0,10,10">
+                        <TextBlock Text="Note" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="NoteInput" FontSize="12" Padding="8,6" Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource InkBrush}" BorderBrush="{DynamicResource LineBrush}"/>
+                    </StackPanel>
+
+                    <Button Content="+ Add"
+                            Click="AddIncome_Click"
+                            Width="90"
+                            Height="32"
+                            Margin="0,18,0,10"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Background="{DynamicResource AccentBrush}"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 2. Collapsible Exchange Rates -->
+        <Border Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="16,12"
+                Margin="0,0,0,12">
+            <Expander x:Name="RatesExpander" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="13">
+                <WrapPanel x:Name="RatesPanel" Margin="0,10,0,0"/>
+            </Expander>
+        </Border>
+
+        <!-- 3. Upload from Excel Card -->
+        <Border Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Upload from Excel" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button Content="📊 Download Excel format"
+                            Click="DownloadTemplate_Click"
+                            Padding="12,6"
+                            Margin="0,0,8,0"
+                            FontSize="12"
+                            Background="{DynamicResource InputBgBrush}"
+                            Foreground="{DynamicResource InkBrush}"
+                            BorderBrush="{DynamicResource LineBrush}"
+                            BorderThickness="1"
+                            Cursor="Hand"/>
+                    <Button Content="Choose file"
+                            Click="UploadExcel_Click"
+                            Padding="14,6"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Background="{DynamicResource AccentBrush}"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
+                </StackPanel>
+                <TextBlock x:Name="UploadMsgText"
+                           Text="Download the format, fill in your details, then upload the file here."
+                           FontSize="11.5"
+                           Foreground="{DynamicResource MutedBrush}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 4. Income by Category Pie Chart -->
+        <ctrl:PieChartCard x:Name="IncomePieChart" Margin="0,0,0,14"/>
+
+        <!-- 5. Income Tabs & Totals Ribbon -->
+        <Border Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="12"
+                Margin="0,0,0,12">
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button x:Name="TabAllBtn" Content="All Income (0)" Click="ViewTab_Click" Tag="all" Padding="12,6" Margin="0,0,6,0" FontSize="12" FontWeight="SemiBold" Cursor="Hand"/>
+                    <Button x:Name="TabClientBtn" Content="By Client (0)" Click="ViewTab_Click" Tag="client" Padding="12,6" Margin="0,0,6,0" FontSize="12" FontWeight="SemiBold" Cursor="Hand"/>
+                    <Button x:Name="TabCandidateBtn" Content="By Candidate (0)" Click="ViewTab_Click" Tag="candidate" Padding="12,6" FontSize="12" FontWeight="SemiBold" Cursor="Hand"/>
+                </StackPanel>
+                <TextBlock x:Name="TotalsRibbonText"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource InkBrush}"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Section A: By Client Income Table -->
+        <Border x:Name="ClientTableCard"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,0,0,12">
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <TextBlock x:Name="ClientTableHeader" Text="By Client Income (0)" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock x:Name="ClientSubtotalText" Text="Subtotal: ₹0" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <DataGrid x:Name="ClientGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{DynamicResource LineBrush}"
+                          Background="Transparent"
+                          RowBackground="Transparent"
+                          BorderThickness="0"
+                          CanUserAddRows="False"
+                          MaxHeight="340">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="90"/>
+                        <DataGridTextColumn Header="Category" Binding="{Binding Cat}" Width="140"/>
+                        <DataGridTextColumn Header="Client Co Name" Binding="{Binding Client}" Width="140"/>
+                        <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="100"/>
+                        <DataGridTextColumn Header="No. Cand" Binding="{Binding CandCount}" Width="75"/>
+                        <DataGridTextColumn Header="Currency" Binding="{Binding Cur}" Width="70"/>
+                        <DataGridTextColumn Header="Foreign Amt" Binding="{Binding FamtDisplay}" Width="90"/>
+                        <DataGridTextColumn Header="Rate (₹)" Binding="{Binding RateDisplay}" Width="75"/>
+                        <DataGridTextColumn Header="Amount (₹)" Binding="{Binding AmtFmt}" Width="110">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource IncBrush}"/>
+                                    <Setter Property="Padding" Value="6,4"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*"/>
+                        <DataGridTemplateColumn Header="" Width="45">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="✕" Tag="{Binding Id}" Click="DeleteIncome_Click" Background="Transparent" BorderThickness="0" Foreground="#f43f5e" FontWeight="Bold" Cursor="Hand"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+
+        <!-- Section B: By Candidate Income Table -->
+        <Border x:Name="CandidateTableCard"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18">
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <TextBlock x:Name="CandidateTableHeader" Text="By Candidate Income (0)" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock x:Name="CandidateSubtotalText" Text="Subtotal: ₹0" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <DataGrid x:Name="CandidateGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{DynamicResource LineBrush}"
+                          Background="Transparent"
+                          RowBackground="Transparent"
+                          BorderThickness="0"
+                          CanUserAddRows="False"
+                          MaxHeight="340">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="90"/>
+                        <DataGridTextColumn Header="Category" Binding="{Binding Cat}" Width="150"/>
+                        <DataGridTextColumn Header="Client name" Binding="{Binding Client}" Width="130"/>
+                        <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="95"/>
+                        <DataGridTextColumn Header="Candidate Name" Binding="{Binding Cand}" Width="125"/>
+                        <DataGridTextColumn Header="Source" Binding="{Binding Src}" Width="80"/>
+                        <DataGridTextColumn Header="Subagent" Binding="{Binding Sub}" Width="105"/>
+                        <DataGridTextColumn Header="Recruiter" Binding="{Binding Recr}" Width="105"/>
+                        <DataGridTextColumn Header="BD Name" Binding="{Binding Bd}" Width="105"/>
+                        <DataGridTextColumn Header="Amount (₹)" Binding="{Binding AmtFmt}" Width="105">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource IncBrush}"/>
+                                    <Setter Property="Padding" Value="6,4"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*"/>
+                        <DataGridTemplateColumn Header="" Width="45">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="✕" Tag="{Binding Id}" Click="DeleteIncome_Click" Background="Transparent" BorderThickness="0" Foreground="#f43f5e" FontWeight="Bold" Cursor="Hand"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

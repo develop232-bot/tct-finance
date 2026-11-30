@@ -1,0 +1,220 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Microsoft.Win32;
+using TctFinance.Models;
+using TctFinance.Services;
+using TctFinance.Utils;
+
+namespace TctFinance.Views;
+
+public partial class ReportsView : UserControl
+{
+    private AppState? _state;
+    private bool _initializing = true;
+
+    private List<IncomeRecord> _incAll = new();
+    private List<IncomeRecord> _incClient = new();
+    private List<IncomeRecord> _incCand = new();
+    private List<ExpenseRecord> _expList = new();
+    private List<InvestmentRecord> _invList = new();
+    private List<(string Date, double Income, double Expenses, double Pl)> _plData = new();
+
+    public ReportsView()
+    {
+        InitializeComponent();
+
+        int yr = DateTime.Now.Year;
+        FromDateInput.SelectedDate = new DateTime(yr, 1, 1);
+        ToDateInput.SelectedDate = new DateTime(yr, 12, 31);
+
+        SectionFilterInput.ItemsSource = new[]
+        {
+            new { Key = "all", Label = "All Sections" },
+            new { Key = "inc", Label = "All Income (Client & Candidate)" },
+            new { Key = "inc_client", Label = "Income - By Client only" },
+            new { Key = "inc_candidate", Label = "Income - By Candidate only" },
+            new { Key = "exp", Label = "Expenses only" },
+            new { Key = "pl", Label = "Profit & Loss only" },
+            new { Key = "inv", Label = "Investment only" }
+        };
+        SectionFilterInput.DisplayMemberPath = "Label";
+        SectionFilterInput.SelectedValuePath = "Key";
+        SectionFilterInput.SelectedValue = "all";
+
+        _initializing = false;
+    }
+
+    public void Bind(AppState state)
+    {
+        _state = state;
+        _state.StateChanged += Refresh;
+        ThemeService.ThemeChanged += Refresh;
+        Refresh();
+    }
+
+    public void Refresh()
+    {
+        if (_state == null || _initializing) return;
+
+        var selectedB = BranchFilterInput.SelectedItem as string ?? "All";
+        var branches = new List<string> { "All" };
+        branches.AddRange(_state.Firebase.Branches);
+        _initializing = true;
+        BranchFilterInput.ItemsSource = branches;
+        BranchFilterInput.SelectedItem = branches.Contains(selectedB) ? selectedB : "All";
+        _initializing = false;
+
+        string from = (FromDateInput.SelectedDate ?? new DateTime(DateTime.Now.Year, 1, 1)).ToString("yyyy-MM-dd");
+        string to = (ToDateInput.SelectedDate ?? new DateTime(DateTime.Now.Year, 12, 31)).ToString("yyyy-MM-dd");
+        string branch = BranchFilterInput.SelectedItem as string ?? "All";
+        string section = SectionFilterInput.SelectedValue as string ?? "all";
+
+        bool InRange(string d) => !string.IsNullOrEmpty(d) && string.CompareOrdinal(d, from) >= 0 && string.CompareOrdinal(d, to) <= 0;
+
+        _incAll = _state.Firebase.Income
+            .Where(x => InRange(x.Date) && (branch == "All" || string.IsNullOrEmpty(x.Branch) || x.Branch == branch))
+            .OrderByDescending(x => x.Date)
+            .ToList();
+        _incClient = _incAll.Where(x => x.Itype == "By Client").ToList();
+        _incCand = _incAll.Where(x => x.Itype != "By Client").ToList();
+
+        _expList = _state.Firebase.Expenses
+            .Where(x => InRange(x.Date) && (branch == "All" || x.Branch == branch))
+            .OrderByDescending(x => x.Date)
+            .ToList();
+
+        _invList = _state.Firebase.Investments
+            .Where(x => InRange(x.Date) && (branch == "All" || x.Branch == branch))
+            .OrderByDescending(x => x.Date)
+            .ToList();
+
+        var dates = _incAll.Select(x => x.Date)
+            .Concat(_expList.Select(x => x.Date))
+            .Where(d => !string.IsNullOrEmpty(d))
+            .Distinct()
+            .OrderBy(d => d)
+            .ToList();
+
+        _plData = dates.Select(d =>
+        {
+            double i = _incAll.Where(x => x.Date == d).Sum(x => x.Amt);
+            double e = _expList.Where(x => x.Date == d).Sum(x => x.Amt);
+            return (d, i, e, i - e);
+        }).ToList();
+
+        RangeCtxText.Text = $"{(branch == "All" ? "All Branches" : branch)} - {Formatters.Dfmt(from)} to {Formatters.Dfmt(to)}";
+
+        double totalInc = _incAll.Sum(x => x.Amt);
+        double totalClientInc = _incClient.Sum(x => x.Amt);
+        double totalCandInc = _incCand.Sum(x => x.Amt);
+        double totalExp = _expList.Sum(x => x.Amt);
+        double totalInv = _invList.Sum(x => x.Amt);
+        double totalPl = totalInc - totalExp;
+
+        var green = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#10b981"));
+        var red = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#f43f5e"));
+
+        KpiTotalInc.Text = Formatters.Fmt(totalInc);
+        KpiIncSplit.Text = $"Client: {Formatters.Fmt(totalClientInc)} | Cand: {Formatters.Fmt(totalCandInc)}";
+        KpiTotalExp.Text = Formatters.Fmt(totalExp);
+        KpiTotalPl.Text = Formatters.Fmt(totalPl);
+        KpiTotalPl.Foreground = totalPl >= 0 ? green : red;
+        KpiTotalInv.Text = Formatters.Fmt(totalInv);
+
+        ClientIncCard.Visibility = section is "all" or "inc" or "inc_client" ? Visibility.Visible : Visibility.Collapsed;
+        CandIncCard.Visibility = section is "all" or "inc" or "inc_candidate" ? Visibility.Visible : Visibility.Collapsed;
+        ExpCard.Visibility = section is "all" or "exp" ? Visibility.Visible : Visibility.Collapsed;
+        PlCard.Visibility = section is "all" or "pl" ? Visibility.Visible : Visibility.Collapsed;
+        InvCard.Visibility = section is "all" or "inv" ? Visibility.Visible : Visibility.Collapsed;
+
+        ClientIncHeader.Text = $"Client Income Records ({_incClient.Count})";
+        ClientIncSub.Text = $"Subtotal: {Formatters.Fmt(totalClientInc)}";
+        ClientIncGrid.ItemsSource = _incClient.Select(x => new
+        {
+            DateFmt = Formatters.Dfmt(x.Date),
+            x.Cat,
+            x.Client,
+            x.Country,
+            x.CandCount,
+            x.Cur,
+            Famt = x.Famt.HasValue ? x.Famt.Value.ToString("N2") : "",
+            RateFmt = x.Rate.HasValue ? $"@ {x.Rate.Value}" : "",
+            AmtFmt = Formatters.Fmt(x.Amt),
+            x.Note
+        }).ToList();
+
+        CandIncHeader.Text = $"Candidate Income Records ({_incCand.Count})";
+        CandIncSub.Text = $"Subtotal: {Formatters.Fmt(totalCandInc)}";
+        CandIncGrid.ItemsSource = _incCand.Select(x => new
+        {
+            DateFmt = Formatters.Dfmt(x.Date),
+            x.Cat,
+            x.Client,
+            x.Country,
+            x.Cand,
+            x.Src,
+            x.Sub,
+            x.Recr,
+            x.Bd,
+            AmtFmt = Formatters.Fmt(x.Amt),
+            x.Note
+        }).ToList();
+
+        ExpHeader.Text = $"Expense Records ({_expList.Count})";
+        ExpSub.Text = $"Total: {Formatters.Fmt(totalExp)}";
+        ExpGrid.ItemsSource = _expList.Select(x => new
+        {
+            DateFmt = Formatters.Dfmt(x.Date),
+            x.Branch,
+            x.Group,
+            x.Type,
+            WhoDisplay = string.IsNullOrWhiteSpace(x.Who) ? "-" : x.Who,
+            RoleDisplay = string.IsNullOrWhiteSpace(x.Role) ? "-" : x.Role,
+            AmtFmt = Formatters.Fmt(x.Amt),
+            NoteDisplay = string.IsNullOrWhiteSpace(x.Note) ? "-" : x.Note
+        }).ToList();
+
+        PlHeader.Text = $"Profit & Loss Daily Timeline ({_plData.Count})";
+        PlSub.Text = $"Net P&L: {Formatters.Fmt(totalPl)}";
+        PlSub.Foreground = totalPl >= 0 ? green : red;
+        PlGrid.ItemsSource = _plData.Select(x => new
+        {
+            DateFmt = Formatters.Dfmt(x.Date),
+            IncFmt = Formatters.Fmt(x.Income),
+            ExpFmt = Formatters.Fmt(x.Expenses),
+            PlFmt = Formatters.Fmt(x.Pl)
+        }).ToList();
+
+        InvHeader.Text = $"Investment Records ({_invList.Count})";
+        InvSub.Text = $"Total: {Formatters.Fmt(totalInv)}";
+        InvGrid.ItemsSource = _invList.Select(x => new
+        {
+            DateFmt = Formatters.Dfmt(x.Date),
+            x.Branch,
+            x.Type,
+            NoteDisplay = string.IsNullOrWhiteSpace(x.Note) ? "-" : x.Note,
+            AmtFmt = Formatters.Fmt(x.Amt)
+        }).ToList();
+    }
+
+    private void Filter_Changed(object sender, EventArgs e) => Refresh();
+
+    private void ExportExcel_Click(object sender, RoutedEventArgs e)
+    {
+        string from = (FromDateInput.SelectedDate ?? new DateTime(DateTime.Now.Year, 1, 1)).ToString("yyyy-MM-dd");
+        string to = (ToDateInput.SelectedDate ?? new DateTime(DateTime.Now.Year, 12, 31)).ToString("yyyy-MM-dd");
+        string section = SectionFilterInput.SelectedValue as string ?? "all";
+
+        var dlg = new SaveFileDialog
+        {
+            FileName = $"Finance-Report-{from}-to-{to}.xlsx",
+            Filter = "Excel Workbook (*.xlsx)|*.xlsx"
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            ExcelService.ExportFinanceReport(dlg.FileName, section, _incAll, _incClient, _incCand, _expList, _plData, _invList);
+            MessageBox.Show("Excel report exported successfully.", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+}

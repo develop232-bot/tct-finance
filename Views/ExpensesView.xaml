@@ -1,0 +1,257 @@
+<UserControl x:Class="TctFinance.Views.ExpensesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:TctFinance.Controls">
+    <StackPanel>
+        <!-- 1. Add Expense Form Card -->
+        <Border Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,0,0,14">
+            <StackPanel>
+                <Grid Margin="0,0,0,12">
+                    <TextBlock Text="Add expense"
+                               FontSize="15"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource AccentBrush}"
+                               VerticalAlignment="Center"/>
+                    <Button x:Name="AddBranchBtn"
+                            Content="🏢 + Add Branch (Admin)"
+                            Click="AddBranch_Click"
+                            HorizontalAlignment="Right"
+                            Padding="12,6"
+                            FontSize="11.5"
+                            FontWeight="SemiBold"
+                            Background="#4f46e5"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Visibility="Collapsed"/>
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="125"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="110"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="80"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Date" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <DatePicker x:Name="DateInput" FontSize="12"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Branch" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="BranchInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Category" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CategoryInput" FontSize="12" Padding="8,6" SelectionChanged="CategoryInput_SelectionChanged"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="Type" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="TypeInput" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="8">
+                        <TextBlock x:Name="WhoLabel" Text="Employee name" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" TextTrimming="CharacterEllipsis"/>
+                        <ComboBox x:Name="WhoInput" IsEditable="True" FontSize="12" Padding="8,6"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="10">
+                        <TextBlock Text="Designation" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="RoleInput" FontSize="12" Padding="8,6" Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource InkBrush}" BorderBrush="{DynamicResource LineBrush}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="12">
+                        <TextBlock Text="Amount (₹)" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="AmtInput" FontSize="12" Padding="8,6" Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource InkBrush}" BorderBrush="{DynamicResource LineBrush}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="14">
+                        <TextBlock Text="Note" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="NoteInput" FontSize="12" Padding="8,6" Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource InkBrush}" BorderBrush="{DynamicResource LineBrush}"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="16"
+                            Content="+ Add"
+                            Click="AddExpense_Click"
+                            VerticalAlignment="Bottom"
+                            Height="32"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Background="{DynamicResource AccentBrush}"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 2. Upload Excel Card -->
+        <Border Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="Upload Excel" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                <Grid>
+                    <TextBlock x:Name="UploadMsgText"
+                               Text="Download the format, fill in your details, then upload the file here."
+                               FontSize="12"
+                               Foreground="{DynamicResource MutedBrush}"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="0,0,260,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="📊 Download format"
+                                Click="DownloadTemplate_Click"
+                                Padding="12,6"
+                                Margin="0,0,8,0"
+                                FontSize="12"
+                                FontWeight="Medium"
+                                Background="{DynamicResource InputBgBrush}"
+                                Foreground="{DynamicResource InkBrush}"
+                                BorderBrush="{DynamicResource LineBrush}"
+                                BorderThickness="1"
+                                Cursor="Hand"/>
+                        <Button Content="Choose file"
+                                Click="UploadExcel_Click"
+                                Padding="14,6"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Background="{DynamicResource AccentBrush}"
+                                Foreground="White"
+                                BorderThickness="0"
+                                Cursor="Hand"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 3. Expenses Table Card -->
+        <Border Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,0,0,14">
+            <StackPanel>
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,10">
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Expenses" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock x:Name="TableCtxText" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <TextBlock x:Name="TotalHeaderText"
+                                   Text="Total: ₹0"
+                                   FontSize="13.5"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource InkBrush}"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <DataGrid x:Name="ExpensesGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{DynamicResource LineBrush}"
+                          Background="Transparent"
+                          RowBackground="Transparent"
+                          BorderThickness="0"
+                          CanUserAddRows="False"
+                          CanUserResizeRows="False"
+                          MaxHeight="420">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="95"/>
+                        <DataGridTextColumn Header="Branch" Binding="{Binding Branch}" Width="100"/>
+                        <DataGridTemplateColumn Header="Category" Width="115">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource SoftBrush}" CornerRadius="10" Padding="8,2" HorizontalAlignment="Left" Margin="2,4">
+                                        <TextBlock Text="{Binding Group}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="120"/>
+                        <DataGridTextColumn Header="Employee / Client / Country" Binding="{Binding WhoDisplay}" Width="160"/>
+                        <DataGridTextColumn Header="Designation" Binding="{Binding RoleDisplay}" Width="110"/>
+                        <DataGridTextColumn Header="Note" Binding="{Binding NoteDisplay}" Width="*"/>
+                        <DataGridTextColumn Header="Amount" Binding="{Binding AmtFmt}" Width="110">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="Padding" Value="6,4"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTemplateColumn Header="Action" Width="60">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="×"
+                                            Tag="{Binding Id}"
+                                            Click="DeleteExpense_Click"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Foreground="#f43f5e"
+                                            FontSize="15"
+                                            FontWeight="Bold"
+                                            Cursor="Hand"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock x:Name="EmptyTableText"
+                           Text="No expense entries found for this period."
+                           FontSize="12"
+                           Foreground="{DynamicResource MutedBrush}"
+                           HorizontalAlignment="Center"
+                           Margin="0,24"
+                           Visibility="Collapsed"/>
+
+                <Border x:Name="FooterTotalBar"
+                        Background="{DynamicResource SoftBrush}"
+                        BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="10,8"
+                        Margin="0,6,0,0">
+                    <Grid>
+                        <TextBlock Text="Total" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource InkBrush}"/>
+                        <TextBlock x:Name="FooterTotalText" Text="₹0" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" Margin="0,0,62,0"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 4. Category Pie Chart -->
+        <ctrl:PieChartCard x:Name="ExpensePieChart"/>
+    </StackPanel>
+</UserControl>
