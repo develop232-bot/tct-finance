@@ -27,6 +27,8 @@ public partial class MainWindow : Window
         UpdateService.Instance.StatusChanged += status =>
             Dispatcher.Invoke(() => UpdateBtnText.Text = $"🔄 {status}");
 
+        RefreshShell();
+
         Loaded += async (_, _) =>
         {
             UpdateThemeUi();

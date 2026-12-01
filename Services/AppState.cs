@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text.Json;
 using TctFinance.Models;
 using TctFinance.Utils;
 
@@ -5,6 +7,11 @@ namespace TctFinance.Services;
 
 public sealed class AppState
 {
+    private static readonly string SessionPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "TctFinance",
+        "session.json");
+
     public FirebaseService Firebase { get; } = new();
 
     public AppUser? CurrentUser { get; private set; }
@@ -16,6 +23,11 @@ public sealed class AppState
     public event Action? StateChanged;
 
     public bool IsAdmin => CurrentUser?.IsAdmin ?? false;
+
+    public AppState()
+    {
+        LoadCachedSession();
+    }
 
     public async Task InitializeAsync()
     {
@@ -38,6 +50,7 @@ public sealed class AppState
         if (user != null)
         {
             CurrentUser = user;
+            SaveCachedSession(user);
             StateChanged?.Invoke();
             return (true, string.Empty);
         }
@@ -50,6 +63,7 @@ public sealed class AppState
         CurrentUser = FinanceConstants.Users.FirstOrDefault(u =>
             u.Id.Equals(roleOrId, StringComparison.OrdinalIgnoreCase) ||
             u.Role.Equals(roleOrId, StringComparison.OrdinalIgnoreCase)) ?? FinanceConstants.Users[0];
+        SaveCachedSession(CurrentUser);
         StateChanged?.Invoke();
     }
 
@@ -57,7 +71,53 @@ public sealed class AppState
     {
         CurrentUser = null;
         ActiveTab = "Overview";
+        ClearCachedSession();
         StateChanged?.Invoke();
+    }
+
+    private void LoadCachedSession()
+    {
+        try
+        {
+            if (File.Exists(SessionPath))
+            {
+                var json = File.ReadAllText(SessionPath);
+                var cached = JsonSerializer.Deserialize<AppUser>(json);
+                if (cached != null && !string.IsNullOrWhiteSpace(cached.Email))
+                    CurrentUser = cached;
+            }
+        }
+        catch { }
+    }
+
+    private static void SaveCachedSession(AppUser user)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(SessionPath)!;
+            Directory.CreateDirectory(dir);
+            var safeUser = new AppUser
+            {
+                Id = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+                Role = user.Role,
+                Title = user.Title,
+                Badge = user.Badge
+            };
+            File.WriteAllText(SessionPath, JsonSerializer.Serialize(safeUser));
+        }
+        catch { }
+    }
+
+    private static void ClearCachedSession()
+    {
+        try
+        {
+            if (File.Exists(SessionPath))
+                File.Delete(SessionPath);
+        }
+        catch { }
     }
 
     public void SetActiveTab(string tab)
