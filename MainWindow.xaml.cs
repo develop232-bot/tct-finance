@@ -76,7 +76,9 @@ public partial class MainWindow : Window
         _updatingFilters = true;
         var branches = new List<string> { "All" };
         branches.AddRange(_state.Firebase.Branches);
-        HeroBranchFilter.ItemsSource = branches.Select(b => new { Key = b, Label = b == "All" ? "All Branches" : b }).ToList();
+        HeroBranchFilter.ItemsSource = branches
+            .Select(b => new FilterOption(b, b == "All" ? "All Branches" : b))
+            .ToList();
         HeroBranchFilter.DisplayMemberPath = "Label";
         HeroBranchFilter.SelectedValuePath = "Key";
         HeroBranchFilter.SelectedValue = branches.Contains(_state.SelectedBranch) ? _state.SelectedBranch : "All";
@@ -84,9 +86,9 @@ public partial class MainWindow : Window
         HeroYearFilter.ItemsSource = _state.AvailableYears;
         HeroYearFilter.SelectedItem = _state.SelectedYear;
 
-        var months = new List<object> { new { Key = "All", Label = "All months" } };
+        var months = new List<FilterOption> { new("All", "All months") };
         for (int i = 0; i < 12; i++)
-            months.Add(new { Key = $"{_state.SelectedYear}-{(i + 1):D2}", Label = FinanceConstants.MonthNames[i] });
+            months.Add(new FilterOption($"{_state.SelectedYear}-{(i + 1):D2}", FinanceConstants.MonthNames[i]));
         HeroMonthFilter.ItemsSource = months;
         HeroMonthFilter.DisplayMemberPath = "Label";
         HeroMonthFilter.SelectedValuePath = "Key";

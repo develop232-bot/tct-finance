@@ -101,7 +101,7 @@
                 <!-- Firebase Live Status -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
                     <Ellipse x:Name="FbDot" Width="8" Height="8" Fill="#f59e0b" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="FbStatusText" Text="Connecting to Firebase..." FontSize="11" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="FbStatusText" Text="Connecting to live database..." FontSize="11" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

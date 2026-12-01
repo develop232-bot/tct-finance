@@ -28,15 +28,15 @@ public partial class ReportsView : UserControl
         FromDateInput.SelectedDate = new DateTime(yr, 1, 1);
         ToDateInput.SelectedDate = new DateTime(yr, 12, 31);
 
-        SectionFilterInput.ItemsSource = new[]
+        SectionFilterInput.ItemsSource = new FilterOption[]
         {
-            new { Key = "all", Label = "All Sections" },
-            new { Key = "inc", Label = "All Income (Client & Candidate)" },
-            new { Key = "inc_client", Label = "Income - By Client only" },
-            new { Key = "inc_candidate", Label = "Income - By Candidate only" },
-            new { Key = "exp", Label = "Expenses only" },
-            new { Key = "pl", Label = "Profit & Loss only" },
-            new { Key = "inv", Label = "Investment only" }
+            new("all", "All Sections"),
+            new("inc", "All Income (Client & Candidate)"),
+            new("inc_client", "Income - By Client only"),
+            new("inc_candidate", "Income - By Candidate only"),
+            new("exp", "Expenses only"),
+            new("pl", "Profit & Loss only"),
+            new("inv", "Investment only")
         };
         SectionFilterInput.DisplayMemberPath = "Label";
         SectionFilterInput.SelectedValuePath = "Key";

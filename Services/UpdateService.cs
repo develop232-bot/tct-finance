@@ -82,18 +82,18 @@ public sealed class UpdateService
         IsChecking = true;
         try
         {
-            StatusChanged?.Invoke("Checking GitHub for updates...");
+            StatusChanged?.Invoke("Checking for updates...");
             var source = new GithubSource(Config.GithubRepoUrl, Config.GithubToken, Config.IncludePrerelease);
             _currentMgr = new UpdateManager(source);
 
             if (!_currentMgr.IsInstalled)
             {
-                StatusChanged?.Invoke($"v{CurrentVersion} (Standalone)");
+                StatusChanged?.Invoke($"Up to date (v{CurrentVersion})");
                 if (isManualCheck)
                 {
                     MessageBox.Show(
-                        $"TCT Finance v{CurrentVersion} is running in standalone mode.\nGitHub Repo: {Config.GithubRepoUrl}\n\nPackage with Velopack (`vpk pack`) for one-click auto-updates.",
-                        "GitHub Remote Update", MessageBoxButton.OK, MessageBoxImage.Information);
+                        $"TCT Finance is up to date (v{CurrentVersion}).",
+                        "Online Update", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 return;
             }
@@ -104,7 +104,7 @@ public sealed class UpdateService
                 StatusChanged?.Invoke($"Up to date (v{CurrentVersion})");
                 if (isManualCheck)
                 {
-                    MessageBox.Show($"TCT Finance is up to date (v{CurrentVersion}).", "GitHub Remote Update", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show($"TCT Finance is up to date (v{CurrentVersion}).", "Online Update", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 return;
             }
@@ -121,7 +121,7 @@ public sealed class UpdateService
 
             if (isManualCheck || MessageBox.Show(
                 $"TCT Finance v{newVer} is downloaded and ready.\nRestart now to apply the update?",
-                "Update Ready", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                "Online Update", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
             {
                 _currentMgr.ApplyUpdatesAndRestart(updateInfo);
             }
@@ -131,7 +131,7 @@ public sealed class UpdateService
             StatusChanged?.Invoke($"v{CurrentVersion}");
             if (isManualCheck)
             {
-                MessageBox.Show($"Update check failed:\n{ex.Message}", "GitHub Remote Update", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"Could not check for updates right now.\n{ex.Message}", "Online Update", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
         finally

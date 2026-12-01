@@ -20,7 +20,7 @@ public sealed class FirebaseService
     private readonly List<FirestoreChangeListener> _listeners = new();
 
     public bool IsConnected { get; private set; }
-    public string StatusText { get; private set; } = "Connecting to Firebase...";
+    public string StatusText { get; private set; } = "Connecting to live database...";
     public string? LastError { get; private set; }
 
     public List<AppUser> Users { get; private set; } = new();
@@ -42,8 +42,8 @@ public sealed class FirebaseService
             if (keyPath == null)
             {
                 IsConnected = false;
-                StatusText = "firebase-key.json not found";
-                LastError = "Could not locate firebase-key.json in application directory.";
+                StatusText = "Database key not found";
+                LastError = "Could not locate database key in application directory.";
                 NotifyStatus();
                 return;
             }
@@ -56,14 +56,14 @@ public sealed class FirebaseService
             StartListeners();
 
             IsConnected = true;
-            StatusText = $"Connected: {ProjectId} (Live)";
+            StatusText = "Live database connected";
             LastError = null;
             NotifyStatus();
         }
         catch (Exception ex)
         {
             IsConnected = false;
-            StatusText = "Firebase connection error";
+            StatusText = "Database connection error";
             LastError = ex.Message;
             NotifyStatus();
         }

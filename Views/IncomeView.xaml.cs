@@ -24,7 +24,7 @@ public partial class IncomeView : UserControl
         CandCatInput.ItemsSource = FinanceConstants.CandidateIncomeCats;
         CandCatInput.SelectedIndex = 0;
 
-        CurrencyInput.ItemsSource = FinanceConstants.CurrencyOptions.Select(c => new { c.Code, c.Label }).ToList();
+        CurrencyInput.ItemsSource = FinanceConstants.CurrencyOptions.Select(c => new FilterOption(c.Code, c.Label)).ToList();
         CurrencyInput.DisplayMemberPath = "Label";
         CurrencyInput.SelectedValuePath = "Code";
         CurrencyInput.SelectedValue = "USD";

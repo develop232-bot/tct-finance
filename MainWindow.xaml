@@ -64,7 +64,7 @@
                         <!-- Firebase Live Indicator -->
                         <StackPanel Orientation="Horizontal" Margin="6,0,6,10">
                             <Ellipse x:Name="ShellFbDot" Width="8" Height="8" Fill="#10b981" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="ShellFbText" Text="Connected: asi-finance" FontSize="10.5" Foreground="#CCFFFFFF" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ShellFbText" Text="Live database connected" FontSize="10.5" Foreground="#CCFFFFFF" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                         </StackPanel>
 
                         <!-- Theme Toggle -->

@@ -2,6 +2,11 @@ using Google.Cloud.Firestore;
 
 namespace TctFinance.Models;
 
+public sealed record FilterOption(string Key, string Label)
+{
+    public override string ToString() => Label;
+}
+
 [FirestoreData]
 public sealed class AppUser
 {
