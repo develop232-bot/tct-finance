@@ -103,7 +103,7 @@ public partial class ReportsView : UserControl
             return (d, i, e, i - e);
         }).ToList();
 
-        RangeCtxText.Text = $"{(branch == "All" ? "All Branches" : branch)} - {Formatters.Dfmt(from)} to {Formatters.Dfmt(to)}";
+        RangeCtxText.Text = $"{(branch == "All" ? "All Branches" : branch)} - {Formatters.Dfmt(from)} to {Formatters.Dfmt(to)} (income is common to all branches)";
 
         double totalInc = _incAll.Sum(x => x.Amt);
         double totalClientInc = _incClient.Sum(x => x.Amt);
@@ -214,7 +214,26 @@ public partial class ReportsView : UserControl
         if (dlg.ShowDialog() == true)
         {
             ExcelService.ExportFinanceReport(dlg.FileName, section, _incAll, _incClient, _incCand, _expList, _plData, _invList);
-            MessageBox.Show("Excel report exported successfully.", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Report saved (Excel).", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private void ExportCsv_Click(object sender, RoutedEventArgs e)
+    {
+        string from = (FromDateInput.SelectedDate ?? new DateTime(DateTime.Now.Year, 1, 1)).ToString("yyyy-MM-dd");
+        string to = (ToDateInput.SelectedDate ?? new DateTime(DateTime.Now.Year, 12, 31)).ToString("yyyy-MM-dd");
+        string section = SectionFilterInput.SelectedValue as string ?? "all";
+        string branch = BranchFilterInput.SelectedItem as string ?? "All";
+
+        var dlg = new SaveFileDialog
+        {
+            FileName = $"Finance-Report-{(branch == "All" ? "All-Branches" : branch)}-{from}-to-{to}.csv",
+            Filter = "CSV File (*.csv)|*.csv"
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            ExcelService.ExportFinanceReportCsv(dlg.FileName, section, _incAll, _expList, _plData, _invList);
+            MessageBox.Show("Report saved (CSV).", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }

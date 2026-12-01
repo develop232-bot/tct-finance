@@ -475,6 +475,69 @@ public static class ExcelService
         wb.SaveAs(filePath);
     }
 
+    public static void ExportFinanceReportCsv(
+        string filePath,
+        string reportView,
+        IReadOnlyList<IncomeRecord> incAll,
+        IReadOnlyList<ExpenseRecord> expList,
+        IReadOnlyList<(string Date, double Income, double Expenses, double Pl)> plData,
+        IReadOnlyList<InvestmentRecord> invList)
+    {
+        var sb = new System.Text.StringBuilder();
+        void AddRow(params object?[] cols) =>
+            sb.AppendLine(string.Join(",", cols.Select(c => $"\"{Convert.ToString(c, CultureInfo.InvariantCulture)?.Replace("\"", "\"\"")}\"")));
+
+        bool first = true;
+        void Section(string title)
+        {
+            if (!first) sb.AppendLine();
+            first = false;
+            AddRow(title);
+        }
+
+        if (reportView is "all" or "inc" or "inc_client" or "inc_candidate")
+        {
+            Section("Income");
+            AddRow("Date", "Type of Income", "Category", "Client", "Country", "Candidate Name", "Source", "Subagent", "Recruiter", "BD Name", "Currency", "Foreign Amount", "Rate", "Amount (INR)", "Note");
+            foreach (var x in incAll)
+                AddRow(Formatters.Dfmt(x.Date), string.IsNullOrEmpty(x.Itype) ? "By Candidate" : x.Itype, x.Cat, x.Client, x.Country, x.Cand, x.Src, x.Sub, x.Recr, x.Bd, x.Cur, x.Famt, x.Rate, x.Amt, x.Note);
+            if (incAll.Count > 0)
+                AddRow("Total", "", "", "", "", "", "", "", "", "", "", "", "", incAll.Sum(x => x.Amt), "");
+        }
+
+        if (reportView is "all" or "exp")
+        {
+            Section("Expenses");
+            AddRow("Date", "Branch", "Category", "Type", "Employee / Client / Country", "Designation", "Note", "Amount");
+            foreach (var x in expList)
+                AddRow(Formatters.Dfmt(x.Date), x.Branch, x.Group, x.Type, x.Who, x.Role, x.Note, x.Amt);
+            if (expList.Count > 0)
+                AddRow("Total", "", "", "", "", "", "", expList.Sum(x => x.Amt));
+        }
+
+        if (reportView is "all" or "pl")
+        {
+            Section("P&L");
+            AddRow("Date", "Income", "Expenses", "P&L");
+            foreach (var x in plData)
+                AddRow(Formatters.Dfmt(x.Date), x.Income, x.Expenses, x.Pl);
+            if (plData.Count > 0)
+                AddRow("Total", plData.Sum(x => x.Income), plData.Sum(x => x.Expenses), plData.Sum(x => x.Pl));
+        }
+
+        if (reportView is "all" or "inv")
+        {
+            Section("Investment");
+            AddRow("Date", "Branch", "Type", "Description", "Amount");
+            foreach (var x in invList)
+                AddRow(Formatters.Dfmt(x.Date), x.Branch, x.Type, x.Note, x.Amt);
+            if (invList.Count > 0)
+                AddRow("Total", "", "", "", invList.Sum(x => x.Amt));
+        }
+
+        File.WriteAllText(filePath, sb.ToString(), new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+    }
+
     private static void WriteHeader(IXLWorksheet ws, string[] headers)
     {
         for (int i = 0; i < headers.Length; i++)

@@ -12,20 +12,31 @@
             <StackPanel>
                 <Grid Margin="0,0,0,14">
                     <StackPanel>
-                        <TextBlock Text="Generate reports" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                        <TextBlock Text="Custom report" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                         <TextBlock x:Name="RangeCtxText" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
-                    <Button Content="⬇ Export to Excel"
-                            Click="ExportExcel_Click"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Padding="14,7"
-                            FontSize="12"
-                            FontWeight="SemiBold"
-                            Background="{DynamicResource AccentBrush}"
-                            Foreground="White"
-                            BorderThickness="0"
-                            Cursor="Hand"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="Download Excel"
+                                Click="ExportExcel_Click"
+                                Padding="14,7"
+                                Margin="0,0,8,0"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Background="{DynamicResource AccentBrush}"
+                                Foreground="White"
+                                BorderThickness="0"
+                                Cursor="Hand"/>
+                        <Button Content="Download CSV"
+                                Click="ExportCsv_Click"
+                                Padding="14,7"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Background="{DynamicResource InputBgBrush}"
+                                Foreground="{DynamicResource InkBrush}"
+                                BorderBrush="{DynamicResource LineBrush}"
+                                BorderThickness="1"
+                                Cursor="Hand"/>
+                    </StackPanel>
                 </Grid>
 
                 <Grid>

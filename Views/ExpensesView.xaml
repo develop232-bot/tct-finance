@@ -72,12 +72,12 @@
                         <ComboBox x:Name="TypeInput" FontSize="12" Padding="8,6"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="8">
+                    <StackPanel x:Name="WhoWrap" Grid.Column="8">
                         <TextBlock x:Name="WhoLabel" Text="Employee name" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" TextTrimming="CharacterEllipsis"/>
                         <ComboBox x:Name="WhoInput" IsEditable="True" FontSize="12" Padding="8,6"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="10">
+                    <StackPanel x:Name="RoleWrap" Grid.Column="10">
                         <TextBlock Text="Designation" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
                         <TextBox x:Name="RoleInput" FontSize="12" Padding="8,6" Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource InkBrush}" BorderBrush="{DynamicResource LineBrush}"/>
                     </StackPanel>
@@ -150,7 +150,10 @@
             </StackPanel>
         </Border>
 
-        <!-- 3. Expenses Table Card -->
+        <!-- 3. Category Pie Chart (before table matching HTML) -->
+        <ctrl:PieChartCard x:Name="ExpensePieChart" Margin="0,0,0,14"/>
+
+        <!-- 4. Expenses Table Card -->
         <Border Background="{DynamicResource PanelBrush}"
                 BorderBrush="{DynamicResource LineBrush}"
                 BorderThickness="1"
@@ -244,14 +247,11 @@
                         Padding="10,8"
                         Margin="0,6,0,0">
                     <Grid>
-                        <TextBlock Text="Total" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource InkBrush}"/>
+                        <TextBlock x:Name="FooterTotalLabel" Text="Total" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource InkBrush}"/>
                         <TextBlock x:Name="FooterTotalText" Text="₹0" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" Margin="0,0,62,0"/>
                     </Grid>
                 </Border>
             </StackPanel>
         </Border>
-
-        <!-- 4. Category Pie Chart -->
-        <ctrl:PieChartCard x:Name="ExpensePieChart"/>
     </StackPanel>
 </UserControl>

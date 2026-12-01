@@ -52,6 +52,7 @@ public partial class ExpensesView : UserControl
 
         TableCtxText.Text = ctx;
         TotalHeaderText.Text = $"Total: {Formatters.Fmt(total)}";
+        FooterTotalLabel.Text = $"{ctx} Total";
         FooterTotalText.Text = Formatters.Fmt(total);
 
         if (list.Count == 0)
@@ -108,9 +109,11 @@ public partial class ExpensesView : UserControl
             _ => "Not needed"
         };
 
+        WhoWrap.Visibility = cat == "Utility" ? Visibility.Collapsed : Visibility.Visible;
         WhoInput.IsEnabled = cat != "Utility";
         if (cat == "Utility") WhoInput.Text = string.Empty;
 
+        RoleWrap.Visibility = cat == "Employee" ? Visibility.Visible : Visibility.Collapsed;
         RoleInput.IsEnabled = cat == "Employee";
         if (cat != "Employee") RoleInput.Text = string.Empty;
     }
