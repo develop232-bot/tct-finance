@@ -227,9 +227,9 @@ public partial class ExpensesView : UserControl
                 await _state.Firebase.AddExpensesBatchAsync(items);
             UploadMsgText.Text = msg;
         }
-        catch
+        catch (Exception ex)
         {
-            UploadMsgText.Text = "Could not read this file. Please use the downloaded Excel format.";
+            UploadMsgText.Text = $"Could not read this file: {ex.Message}";
         }
     }
 }

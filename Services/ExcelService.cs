@@ -487,11 +487,19 @@ public static class ExcelService
         var result = new List<Dictionary<string, string>>();
         if (Path.GetExtension(filePath).Equals(".csv", StringComparison.OrdinalIgnoreCase))
         {
-            var lines = File.ReadAllLines(filePath);
-            if (lines.Length < 2) return result;
-            var headers = SplitCsvLine(lines[0]).Select(NormalizeKey).ToArray();
-            for (int i = 1; i < lines.Length; i++)
+            using var fsCsv = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var sr = new StreamReader(fsCsv);
+            var lines = new List<string>();
+            while (!sr.EndOfStream)
             {
+                var line = sr.ReadLine();
+                if (line != null) lines.Add(line);
+            }
+            if (lines.Count < 2) return result;
+            var headers = SplitCsvLine(lines[0]).Select(NormalizeKey).ToArray();
+            for (int i = 1; i < lines.Count; i++)
+            {
+                if (lines[i].StartsWith("How to fill", StringComparison.OrdinalIgnoreCase)) break;
                 var cols = SplitCsvLine(lines[i]);
                 var dict = new Dictionary<string, string>();
                 for (int c = 0; c < headers.Length; c++)
@@ -501,7 +509,8 @@ public static class ExcelService
             return result;
         }
 
-        using var wb = new XLWorkbook(filePath);
+        using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var wb = new XLWorkbook(fs);
         var ws = wb.Worksheets.TryGetWorksheet(preferredSheet, out var found) ? found : wb.Worksheet(1);
         var range = ws.RangeUsed();
         if (range == null) return result;
