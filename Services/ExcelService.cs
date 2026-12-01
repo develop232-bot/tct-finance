@@ -211,7 +211,15 @@ public static class ExcelService
             }
             else
             {
-                var ct2 = Pick(GetVal(r, "category"), FinanceConstants.CandidateIncomeCats);
+                var rawCat = GetVal(r, "category");
+                var ct2 = Pick(rawCat, FinanceConstants.CandidateIncomeCats);
+                if (ct2 == null)
+                {
+                    var nkCat = NormalizeKey(rawCat);
+                    if (nkCat == "sourcingprocessingfee") ct2 = "Sourcing & Processing Fees";
+                    else if (nkCat == "processingfee") ct2 = "Processing Fees";
+                    else if (nkCat == "other") ct2 = "Others";
+                }
                 var c = GetVal(r, "client", "clientname", "clientconame").Trim();
                 var cd = GetVal(r, "candidatename", "candidate").Trim();
                 var co2 = GetVal(r, "country").Trim();
