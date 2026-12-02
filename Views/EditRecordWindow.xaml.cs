@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using TctFinance.Models;
 using TctFinance.Services;
@@ -19,15 +20,18 @@ public partial class EditRecordWindow : Window
     private ComboBox? _cbBranch;
     private ComboBox? _cbGroup;
     private ComboBox? _cbType;
-    private TextBox? _tbWho;
+    private ComboBox? _cbWho;
+    private TextBlock? _lblWho;
+    private StackPanel? _cellWho;
     private TextBox? _tbRole;
+    private StackPanel? _cellRole;
     private TextBox? _tbAmt;
     private TextBox? _tbNote;
 
     // Income fields
     private ComboBox? _cbItype;
     private ComboBox? _cbCat;
-    private TextBox? _tbClient;
+    private ComboBox? _cbClient;
     private TextBox? _tbCountry;
     private TextBox? _tbCandCount;
     private ComboBox? _cbCur;
@@ -37,7 +41,9 @@ public partial class EditRecordWindow : Window
     private TextBox? _tbCand;
     private ComboBox? _cbSrc;
     private TextBox? _tbSub;
+    private StackPanel? _cellSub;
     private TextBox? _tbRecr;
+    private StackPanel? _cellRecr;
     private TextBox? _tbBd;
 
     public EditRecordWindow(AppState state, ExpenseRecord expense)
@@ -88,45 +94,106 @@ public partial class EditRecordWindow : Window
         _cbGroup = AddComboRow("Category", FinanceConstants.ExpenseTypes.Keys, exp.Group);
         _cbType = AddComboRow("Type", FinanceConstants.ExpenseTypes.GetValueOrDefault(exp.Group, Array.Empty<string>()), exp.Type);
 
-        var whoLabel = exp.Group switch
-        {
-            "Employee" => "Employee name",
-            "Interview Trip" => "Client name",
-            "Business Trip" => "Country",
-            _ => "Employee / Client / Country"
-        };
-        _tbWho = AddTextRow(whoLabel, exp.Who);
-        _tbRole = AddTextRow("Designation", exp.Role);
+        (_cbWho, _lblWho, _cellWho) = AddEditableComboRow("Employee name", GetExpenseWhoSuggestions(exp.Group), exp.Who);
+        (_tbRole, _cellRole) = AddTextRowWithCell("Designation", exp.Role);
         _tbAmt = AddTextRow("Amount (₹)", exp.Amt.ToString(CultureInfo.InvariantCulture));
         _tbNote = AddTextRow("Note", exp.Note);
 
-        _cbGroup.SelectionChanged += (_, _) =>
+        void ApplyCategoryVisibility(string g, bool resetType)
         {
-            var g = _cbGroup.SelectedItem as string ?? "Employee";
-            if (FinanceConstants.ExpenseTypes.TryGetValue(g, out var types))
+            if (resetType && FinanceConstants.ExpenseTypes.TryGetValue(g, out var types))
             {
                 _cbType.ItemsSource = types;
                 _cbType.SelectedIndex = 0;
             }
-            _tbWho.IsEnabled = g != "Utility";
-            if (g == "Utility") _tbWho.Text = string.Empty;
-            _tbRole.IsEnabled = g == "Employee";
+
+            _lblWho.Text = g switch
+            {
+                "Employee" => "Employee name",
+                "Interview Trip" => "Client name",
+                "Business Trip" => "Country",
+                _ => "Not needed"
+            };
+
+            _cbWho.ItemsSource = GetExpenseWhoSuggestions(g);
+            _cellWho.Visibility = g == "Utility" ? Visibility.Collapsed : Visibility.Visible;
+            if (g == "Utility") _cbWho.Text = string.Empty;
+
+            _cellRole.Visibility = g == "Employee" ? Visibility.Visible : Visibility.Collapsed;
             if (g != "Employee") _tbRole.Text = string.Empty;
+        }
+
+        _cbGroup.SelectionChanged += (_, _) =>
+        {
+            var g = _cbGroup.SelectedItem as string ?? "Employee";
+            ApplyCategoryVisibility(g, resetType: true);
         };
 
-        _tbWho.IsEnabled = exp.Group != "Utility";
-        _tbRole.IsEnabled = exp.Group == "Employee";
+        void AutoDetectDesignation()
+        {
+            var g = _cbGroup.SelectedItem as string ?? "Employee";
+            if (g != "Employee") return;
+            var name = (_cbWho.SelectedItem as string ?? _cbWho.Text ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(name)) return;
+            var match = _state.Firebase.Expenses
+                .Where(x => x.Group == "Employee"
+                            && string.Equals(x.Who?.Trim(), name, StringComparison.OrdinalIgnoreCase)
+                            && !string.IsNullOrWhiteSpace(x.Role))
+                .OrderByDescending(x => x.Date)
+                .FirstOrDefault();
+            if (match != null)
+                _tbRole.Text = match.Role.Trim();
+        }
+
+        _cbWho.SelectionChanged += (_, _) => AutoDetectDesignation();
+        _cbWho.AddHandler(TextBoxBase.TextChangedEvent, new RoutedEventHandler((_, _) => AutoDetectDesignation()));
+
+        ApplyCategoryVisibility(exp.Group, resetType: false);
+    }
+
+    private List<string> GetExpenseWhoSuggestions(string cat)
+    {
+        if (cat == "Employee")
+        {
+            return _state.Firebase.Expenses
+                .Where(x => x.Group == "Employee" && !string.IsNullOrWhiteSpace(x.Who))
+                .Select(x => x.Who.Trim())
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+        }
+        if (cat == "Interview Trip")
+        {
+            return _state.Firebase.Income
+                .Select(x => x.Client)
+                .Concat(_state.Firebase.Expenses.Where(x => x.Group == "Interview Trip").Select(x => x.Who))
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+        }
+        return new List<string>();
     }
 
     private void BuildIncomeForm(IncomeRecord inc)
     {
         _dpDate = AddDateRow("Date", inc.Date);
         _cbItype = AddComboRow("Type of Income", new[] { "By Client", "By Candidate" }, inc.Itype);
+        _cbItype.IsEnabled = false;
+
+        var clients = _state.Firebase.Income
+            .Select(x => x.Client)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Select(x => x.Trim())
+            .Distinct()
+            .OrderBy(x => x)
+            .ToList();
 
         if (inc.Itype == "By Client")
         {
             _cbCat = AddComboRow("Category", FinanceConstants.ClientIncomeCats, inc.Cat);
-            _tbClient = AddTextRow("Client Co Name", inc.Client);
+            (_cbClient, _, _) = AddEditableComboRow("Client Co Name", clients, inc.Client);
             _tbCountry = AddTextRow("Country", inc.Country);
             _tbCandCount = AddTextRow("Number of candidates", inc.CandCount);
             _cbCur = AddComboRow("Currency", FinanceConstants.Currencies, string.IsNullOrEmpty(inc.Cur) ? "USD" : inc.Cur);
@@ -141,23 +208,44 @@ public partial class EditRecordWindow : Window
                     double.TryParse(_tbRate.Text.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var rt))
                     _tbInr.Text = Formatters.Fmt(fa * rt);
             }
+
+            _cbCur.SelectionChanged += (_, _) =>
+            {
+                if (_cbCur.SelectedItem is string code)
+                {
+                    double r = _state.Firebase.Rates.TryGetValue(code, out var sr)
+                        ? sr
+                        : FinanceConstants.DefaultRates.GetValueOrDefault(code, 1);
+                    _tbRate.Text = r.ToString(CultureInfo.InvariantCulture);
+                    Recalc();
+                }
+            };
             _tbFamt.TextChanged += (_, _) => Recalc();
             _tbRate.TextChanged += (_, _) => Recalc();
         }
         else
         {
             _cbCat = AddComboRow("Category", FinanceConstants.CandidateIncomeCats, inc.Cat);
-            _tbClient = AddTextRow("Client name", inc.Client);
+            (_cbClient, _, _) = AddEditableComboRow("Client name", clients, inc.Client);
             _tbCountry = AddTextRow("Country", inc.Country);
             _tbCand = AddTextRow("Candidate Name", inc.Cand);
             _cbSrc = AddComboRow("Source", new[] { "Direct", "Subagent" }, string.IsNullOrEmpty(inc.Src) ? "Direct" : inc.Src);
-            _tbSub = AddTextRow("Subagent name", inc.Sub);
-            _tbRecr = AddTextRow("Recruiter name", inc.Recr);
+            (_tbSub, _cellSub) = AddTextRowWithCell("Subagent name", inc.Sub);
+            (_tbRecr, _cellRecr) = AddTextRowWithCell("Recruiter name", inc.Recr);
             _tbBd = AddTextRow("BD Name", inc.Bd);
             _tbAmt = AddTextRow("Amount (₹)", inc.Amt.ToString(CultureInfo.InvariantCulture));
+
+            void ApplySourceVisibility()
+            {
+                bool isSub = (_cbSrc.SelectedItem as string) == "Subagent";
+                _cellSub.Visibility = isSub ? Visibility.Visible : Visibility.Collapsed;
+                _cellRecr.Visibility = isSub ? Visibility.Collapsed : Visibility.Visible;
+            }
+
+            _cbSrc.SelectionChanged += (_, _) => ApplySourceVisibility();
+            ApplySourceVisibility();
         }
 
-        _cbItype.IsEnabled = false;
         _tbNote = AddTextRow("Note", inc.Note);
     }
 
@@ -195,7 +283,24 @@ public partial class EditRecordWindow : Window
         return cb;
     }
 
-    private TextBox AddTextRow(string label, string text)
+    private (ComboBox Box, TextBlock Label, StackPanel Cell) AddEditableComboRow(string label, IEnumerable<string> items, string currentText)
+    {
+        var list = items.ToList();
+        var cb = new ComboBox
+        {
+            IsEditable = true,
+            ItemsSource = list,
+            Text = currentText ?? string.Empty,
+            FontSize = 12,
+            Padding = new Thickness(8, 6, 8, 6)
+        };
+        var (lbl, cell) = AddFieldCellWithRefs(label, cb);
+        return (cb, lbl, cell);
+    }
+
+    private TextBox AddTextRow(string label, string text) => AddTextRowWithCell(label, text).Box;
+
+    private (TextBox Box, StackPanel Cell) AddTextRowWithCell(string label, string text)
     {
         var tb = new TextBox
         {
@@ -203,22 +308,26 @@ public partial class EditRecordWindow : Window
             FontSize = 12,
             Padding = new Thickness(8, 6, 8, 6)
         };
-        AddFieldCell(label, tb);
-        return tb;
+        var (_, cell) = AddFieldCellWithRefs(label, tb);
+        return (tb, cell);
     }
 
-    private void AddFieldCell(string label, UIElement control)
+    private void AddFieldCell(string label, UIElement control) => AddFieldCellWithRefs(label, control);
+
+    private (TextBlock Label, StackPanel Cell) AddFieldCellWithRefs(string label, UIElement control)
     {
         var cell = new StackPanel { Margin = new Thickness(0, 0, 12, 10) };
-        cell.Children.Add(new TextBlock
+        var lbl = new TextBlock
         {
             Text = label,
             FontSize = 11.5,
             Foreground = (Brush)Application.Current.Resources["MutedBrush"],
             Margin = new Thickness(0, 0, 0, 3)
-        });
+        };
+        cell.Children.Add(lbl);
         cell.Children.Add(control);
         FieldsHost.Children.Add(cell);
+        return (lbl, cell);
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e)
@@ -237,7 +346,7 @@ public partial class EditRecordWindow : Window
                 _expense.Branch = _cbBranch!.SelectedItem as string ?? "Bangalore";
                 _expense.Group = g;
                 _expense.Type = _cbType!.SelectedItem as string ?? "Salary";
-                _expense.Who = g == "Utility" ? string.Empty : _tbWho!.Text.Trim();
+                _expense.Who = g == "Utility" ? string.Empty : (_cbWho!.Text ?? string.Empty).Trim();
                 _expense.Role = g == "Employee" ? _tbRole!.Text.Trim() : string.Empty;
                 _expense.Amt = amt;
                 _expense.Note = _tbNote!.Text.Trim();
@@ -248,7 +357,7 @@ public partial class EditRecordWindow : Window
             {
                 _income.Date = (_dpDate!.SelectedDate ?? DateTime.Today).ToString("yyyy-MM-dd");
                 _income.Cat = _cbCat!.SelectedItem as string ?? _income.Cat;
-                _income.Client = _tbClient!.Text.Trim();
+                _income.Client = (_cbClient!.Text ?? string.Empty).Trim();
                 _income.Country = _tbCountry!.Text.Trim();
                 _income.Note = _tbNote!.Text.Trim();
 
