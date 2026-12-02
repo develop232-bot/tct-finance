@@ -1,0 +1,309 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using TctFinance.Models;
+using TctFinance.Services;
+using TctFinance.Utils;
+
+namespace TctFinance.Views;
+
+public partial class EditRecordWindow : Window
+{
+    private readonly AppState _state;
+    private readonly ExpenseRecord? _expense;
+    private readonly IncomeRecord? _income;
+    private readonly InvestmentRecord? _investment;
+
+    private DatePicker? _dpDate;
+    private ComboBox? _cbBranch;
+    private ComboBox? _cbGroup;
+    private ComboBox? _cbType;
+    private TextBox? _tbWho;
+    private TextBox? _tbRole;
+    private TextBox? _tbAmt;
+    private TextBox? _tbNote;
+
+    // Income fields
+    private ComboBox? _cbItype;
+    private ComboBox? _cbCat;
+    private TextBox? _tbClient;
+    private TextBox? _tbCountry;
+    private TextBox? _tbCandCount;
+    private ComboBox? _cbCur;
+    private TextBox? _tbFamt;
+    private TextBox? _tbRate;
+    private TextBox? _tbInr;
+    private TextBox? _tbCand;
+    private ComboBox? _cbSrc;
+    private TextBox? _tbSub;
+    private TextBox? _tbRecr;
+    private TextBox? _tbBd;
+
+    public EditRecordWindow(AppState state, ExpenseRecord expense)
+    {
+        InitializeComponent();
+        _state = state;
+        _expense = expense;
+        HeaderTitle.Text = "Edit Expense";
+        HeaderSubtitle.Text = $"Update expense entry ({expense.Date})";
+        BuildExpenseForm(expense);
+    }
+
+    public EditRecordWindow(AppState state, IncomeRecord income)
+    {
+        InitializeComponent();
+        _state = state;
+        _income = income;
+        HeaderTitle.Text = "Edit Income";
+        HeaderSubtitle.Text = $"Update {income.Itype} income entry ({income.Date})";
+        BuildIncomeForm(income);
+    }
+
+    public EditRecordWindow(AppState state, InvestmentRecord investment)
+    {
+        InitializeComponent();
+        _state = state;
+        _investment = investment;
+        HeaderTitle.Text = "Edit Investment";
+        HeaderSubtitle.Text = $"Update investment entry ({investment.Date})";
+        BuildInvestmentForm(investment);
+    }
+
+    private void BuildExpenseForm(ExpenseRecord exp)
+    {
+        _dpDate = AddDateRow("Date", exp.Date);
+        _cbBranch = AddComboRow("Branch", _state.Firebase.Branches, exp.Branch);
+        _cbGroup = AddComboRow("Category", FinanceConstants.ExpenseTypes.Keys, exp.Group);
+        _cbType = AddComboRow("Type", FinanceConstants.ExpenseTypes.GetValueOrDefault(exp.Group, Array.Empty<string>()), exp.Type);
+
+        var whoLabel = exp.Group switch
+        {
+            "Employee" => "Employee name",
+            "Interview Trip" => "Client name",
+            "Business Trip" => "Country",
+            _ => "Employee / Client / Country"
+        };
+        _tbWho = AddTextRow(whoLabel, exp.Who);
+        _tbRole = AddTextRow("Designation", exp.Role);
+        _tbAmt = AddTextRow("Amount (₹)", exp.Amt.ToString(CultureInfo.InvariantCulture));
+        _tbNote = AddTextRow("Note", exp.Note);
+
+        _cbGroup.SelectionChanged += (_, _) =>
+        {
+            var g = _cbGroup.SelectedItem as string ?? "Employee";
+            if (FinanceConstants.ExpenseTypes.TryGetValue(g, out var types))
+            {
+                _cbType.ItemsSource = types;
+                _cbType.SelectedIndex = 0;
+            }
+            _tbWho.IsEnabled = g != "Utility";
+            if (g == "Utility") _tbWho.Text = string.Empty;
+            _tbRole.IsEnabled = g == "Employee";
+            if (g != "Employee") _tbRole.Text = string.Empty;
+        };
+
+        _tbWho.IsEnabled = exp.Group != "Utility";
+        _tbRole.IsEnabled = exp.Group == "Employee";
+    }
+
+    private void BuildIncomeForm(IncomeRecord inc)
+    {
+        _dpDate = AddDateRow("Date", inc.Date);
+        _cbItype = AddComboRow("Type of Income", new[] { "By Client", "By Candidate" }, inc.Itype);
+
+        if (inc.Itype == "By Client")
+        {
+            _cbCat = AddComboRow("Category", FinanceConstants.ClientIncomeCats, inc.Cat);
+            _tbClient = AddTextRow("Client Co Name", inc.Client);
+            _tbCountry = AddTextRow("Country", inc.Country);
+            _tbCandCount = AddTextRow("Number of candidates", inc.CandCount);
+            _cbCur = AddComboRow("Currency", FinanceConstants.Currencies, string.IsNullOrEmpty(inc.Cur) ? "USD" : inc.Cur);
+            _tbFamt = AddTextRow("Amount (in currency)", inc.Famt?.ToString(CultureInfo.InvariantCulture) ?? "0");
+            _tbRate = AddTextRow("Rate (₹ per 1 unit)", inc.Rate?.ToString(CultureInfo.InvariantCulture) ?? "1");
+            _tbInr = AddTextRow("Amount in INR", Formatters.Fmt(inc.Amt));
+            _tbInr.IsReadOnly = true;
+
+            void Recalc()
+            {
+                if (double.TryParse(_tbFamt.Text.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var fa) &&
+                    double.TryParse(_tbRate.Text.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var rt))
+                    _tbInr.Text = Formatters.Fmt(fa * rt);
+            }
+            _tbFamt.TextChanged += (_, _) => Recalc();
+            _tbRate.TextChanged += (_, _) => Recalc();
+        }
+        else
+        {
+            _cbCat = AddComboRow("Category", FinanceConstants.CandidateIncomeCats, inc.Cat);
+            _tbClient = AddTextRow("Client name", inc.Client);
+            _tbCountry = AddTextRow("Country", inc.Country);
+            _tbCand = AddTextRow("Candidate Name", inc.Cand);
+            _cbSrc = AddComboRow("Source", new[] { "Direct", "Subagent" }, string.IsNullOrEmpty(inc.Src) ? "Direct" : inc.Src);
+            _tbSub = AddTextRow("Subagent name", inc.Sub);
+            _tbRecr = AddTextRow("Recruiter name", inc.Recr);
+            _tbBd = AddTextRow("BD Name", inc.Bd);
+            _tbAmt = AddTextRow("Amount (₹)", inc.Amt.ToString(CultureInfo.InvariantCulture));
+        }
+
+        _cbItype.IsEnabled = false;
+        _tbNote = AddTextRow("Note", inc.Note);
+    }
+
+    private void BuildInvestmentForm(InvestmentRecord inv)
+    {
+        _dpDate = AddDateRow("Date", inv.Date);
+        _cbBranch = AddComboRow("Branch", _state.Firebase.Branches, inv.Branch);
+        _cbType = AddComboRow("Type", FinanceConstants.InvestmentTypes, inv.Type);
+        _tbAmt = AddTextRow("Amount (₹)", inv.Amt.ToString(CultureInfo.InvariantCulture));
+        _tbNote = AddTextRow("Description", inv.Note);
+    }
+
+    private DatePicker AddDateRow(string label, string dateStr)
+    {
+        AddLabel(label);
+        var dp = new DatePicker
+        {
+            SelectedDate = DateTime.TryParse(dateStr, out var dt) ? dt : DateTime.Today,
+            FontSize = 12,
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+        FieldsHost.Children.Add(dp);
+        return dp;
+    }
+
+    private ComboBox AddComboRow(string label, IEnumerable<string> items, string selected)
+    {
+        AddLabel(label);
+        var list = items.ToList();
+        var cb = new ComboBox
+        {
+            ItemsSource = list,
+            FontSize = 12,
+            Padding = new Thickness(8, 6, 8, 6),
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+        cb.SelectedItem = list.Contains(selected) ? selected : list.FirstOrDefault();
+        FieldsHost.Children.Add(cb);
+        return cb;
+    }
+
+    private TextBox AddTextRow(string label, string text)
+    {
+        AddLabel(label);
+        var tb = new TextBox
+        {
+            Text = text ?? string.Empty,
+            FontSize = 12,
+            Padding = new Thickness(8, 6, 8, 6),
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+        FieldsHost.Children.Add(tb);
+        return tb;
+    }
+
+    private void AddLabel(string text)
+    {
+        FieldsHost.Children.Add(new TextBlock
+        {
+            Text = text,
+            FontSize = 11.5,
+            Foreground = (Brush)Application.Current.Resources["MutedBrush"],
+            Margin = new Thickness(0, 0, 0, 3)
+        });
+    }
+
+    private async void Save_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_expense != null)
+            {
+                if (!double.TryParse(_tbAmt!.Text.Replace(",", "").Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var amt) || amt < 0)
+                {
+                    MessageBox.Show("Please enter a valid Amount.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                var g = _cbGroup!.SelectedItem as string ?? "Employee";
+                _expense.Date = (_dpDate!.SelectedDate ?? DateTime.Today).ToString("yyyy-MM-dd");
+                _expense.Branch = _cbBranch!.SelectedItem as string ?? "Bangalore";
+                _expense.Group = g;
+                _expense.Type = _cbType!.SelectedItem as string ?? "Salary";
+                _expense.Who = g == "Utility" ? string.Empty : _tbWho!.Text.Trim();
+                _expense.Role = g == "Employee" ? _tbRole!.Text.Trim() : string.Empty;
+                _expense.Amt = amt;
+                _expense.Note = _tbNote!.Text.Trim();
+
+                await _state.Firebase.UpdateExpenseAsync(_expense);
+            }
+            else if (_income != null)
+            {
+                _income.Date = (_dpDate!.SelectedDate ?? DateTime.Today).ToString("yyyy-MM-dd");
+                _income.Cat = _cbCat!.SelectedItem as string ?? _income.Cat;
+                _income.Client = _tbClient!.Text.Trim();
+                _income.Country = _tbCountry!.Text.Trim();
+                _income.Note = _tbNote!.Text.Trim();
+
+                if (_income.Itype == "By Client")
+                {
+                    if (!double.TryParse(_tbFamt!.Text.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var fa) || fa <= 0 ||
+                        !double.TryParse(_tbRate!.Text.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var rt) || rt <= 0)
+                    {
+                        MessageBox.Show("Please enter valid Foreign Amount and Rate.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    _income.CandCount = _tbCandCount!.Text.Trim();
+                    _income.Cur = _cbCur!.SelectedItem as string ?? "USD";
+                    _income.Famt = fa;
+                    _income.Rate = rt;
+                    _income.Amt = Math.Round(fa * rt, 2);
+                }
+                else
+                {
+                    if (!double.TryParse(_tbAmt!.Text.Replace(",", "").Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var a) || a <= 0)
+                    {
+                        MessageBox.Show("Please enter a valid Amount (₹).", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    var src = _cbSrc!.SelectedItem as string ?? "Direct";
+                    _income.Cand = _tbCand!.Text.Trim();
+                    _income.Src = src;
+                    _income.Sub = src == "Subagent" ? _tbSub!.Text.Trim() : string.Empty;
+                    _income.Recr = src == "Direct" ? _tbRecr!.Text.Trim() : string.Empty;
+                    _income.Bd = _tbBd!.Text.Trim();
+                    _income.Amt = a;
+                }
+
+                await _state.Firebase.UpdateIncomeAsync(_income);
+            }
+            else if (_investment != null)
+            {
+                if (!double.TryParse(_tbAmt!.Text.Replace(",", "").Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var amt) || amt < 0)
+                {
+                    MessageBox.Show("Please enter a valid Amount.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                _investment.Date = (_dpDate!.SelectedDate ?? DateTime.Today).ToString("yyyy-MM-dd");
+                _investment.Branch = _cbBranch!.SelectedItem as string ?? "Bangalore";
+                _investment.Type = _cbType!.SelectedItem as string ?? FinanceConstants.InvestmentTypes[0];
+                _investment.Amt = amt;
+                _investment.Note = _tbNote!.Text.Trim();
+
+                await _state.Firebase.UpdateInvestmentAsync(_investment);
+            }
+
+            DialogResult = true;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Failed to save changes: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void Cancel_Click(object sender, RoutedEventArgs e)
+    {
+        DialogResult = false;
+        Close();
+    }
+}

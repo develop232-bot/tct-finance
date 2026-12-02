@@ -214,20 +214,8 @@ public partial class ExpensesView : UserControl
             var rec = _state.Firebase.Expenses.FirstOrDefault(x => x.Id == id);
             if (rec == null) return;
 
-            _editingId = rec.Id;
-            if (DateTime.TryParse(rec.Date, out var dt))
-                DateInput.SelectedDate = dt;
-            BranchInput.SelectedItem = rec.Branch;
-            CategoryInput.SelectedItem = rec.Group;
-            UpdateCategoryFields();
-            TypeInput.SelectedItem = rec.Type;
-            WhoInput.Text = rec.Who;
-            RoleInput.Text = rec.Role;
-            AmtInput.Text = rec.Amt.ToString(CultureInfo.InvariantCulture);
-            NoteInput.Text = rec.Note;
-
-            SubmitBtn.Content = "Save";
-            CancelEditBtn.Visibility = Visibility.Visible;
+            var win = new EditRecordWindow(_state, rec) { Owner = Window.GetWindow(this) };
+            win.ShowDialog();
         }
     }
 
@@ -249,7 +237,11 @@ public partial class ExpensesView : UserControl
         if (_state == null) return;
         if (sender is Button btn && btn.Tag is string id)
         {
-            await _state.Firebase.DeleteExpenseAsync(id);
+            if (MessageBox.Show("Are you sure you want to delete this expense entry?", "Confirm Delete",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+            {
+                await _state.Firebase.DeleteExpenseAsync(id);
+            }
         }
     }
 
