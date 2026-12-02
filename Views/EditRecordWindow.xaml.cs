@@ -43,6 +43,7 @@ public partial class EditRecordWindow : Window
     public EditRecordWindow(AppState state, ExpenseRecord expense)
     {
         InitializeComponent();
+        ApplyResponsiveBounds();
         _state = state;
         _expense = expense;
         HeaderTitle.Text = "Edit Expense";
@@ -53,6 +54,7 @@ public partial class EditRecordWindow : Window
     public EditRecordWindow(AppState state, IncomeRecord income)
     {
         InitializeComponent();
+        ApplyResponsiveBounds();
         _state = state;
         _income = income;
         HeaderTitle.Text = "Edit Income";
@@ -63,11 +65,20 @@ public partial class EditRecordWindow : Window
     public EditRecordWindow(AppState state, InvestmentRecord investment)
     {
         InitializeComponent();
+        ApplyResponsiveBounds();
         _state = state;
         _investment = investment;
         HeaderTitle.Text = "Edit Investment";
         HeaderSubtitle.Text = $"Update investment entry ({investment.Date})";
         BuildInvestmentForm(investment);
+    }
+
+    private void ApplyResponsiveBounds()
+    {
+        var workArea = SystemParameters.WorkArea;
+        Width = Math.Min(700, Math.Max(460, workArea.Width * 0.85));
+        MaxHeight = workArea.Height * 0.88;
+        FieldsScroll.MaxHeight = Math.Max(260, MaxHeight - 150);
     }
 
     private void BuildExpenseForm(ExpenseRecord exp)
@@ -161,56 +172,53 @@ public partial class EditRecordWindow : Window
 
     private DatePicker AddDateRow(string label, string dateStr)
     {
-        AddLabel(label);
         var dp = new DatePicker
         {
             SelectedDate = DateTime.TryParse(dateStr, out var dt) ? dt : DateTime.Today,
-            FontSize = 12,
-            Margin = new Thickness(0, 0, 0, 10)
+            FontSize = 12
         };
-        FieldsHost.Children.Add(dp);
+        AddFieldCell(label, dp);
         return dp;
     }
 
     private ComboBox AddComboRow(string label, IEnumerable<string> items, string selected)
     {
-        AddLabel(label);
         var list = items.ToList();
         var cb = new ComboBox
         {
             ItemsSource = list,
             FontSize = 12,
-            Padding = new Thickness(8, 6, 8, 6),
-            Margin = new Thickness(0, 0, 0, 10)
+            Padding = new Thickness(8, 6, 8, 6)
         };
         cb.SelectedItem = list.Contains(selected) ? selected : list.FirstOrDefault();
-        FieldsHost.Children.Add(cb);
+        AddFieldCell(label, cb);
         return cb;
     }
 
     private TextBox AddTextRow(string label, string text)
     {
-        AddLabel(label);
         var tb = new TextBox
         {
             Text = text ?? string.Empty,
             FontSize = 12,
-            Padding = new Thickness(8, 6, 8, 6),
-            Margin = new Thickness(0, 0, 0, 10)
+            Padding = new Thickness(8, 6, 8, 6)
         };
-        FieldsHost.Children.Add(tb);
+        AddFieldCell(label, tb);
         return tb;
     }
 
-    private void AddLabel(string text)
+    private void AddFieldCell(string label, UIElement control)
     {
-        FieldsHost.Children.Add(new TextBlock
+        var cell = new StackPanel { Margin = new Thickness(0, 0, 12, 10) };
+        cell.Children.Add(new TextBlock
         {
-            Text = text,
+            Text = label,
             FontSize = 11.5,
             Foreground = (Brush)Application.Current.Resources["MutedBrush"],
             Margin = new Thickness(0, 0, 0, 3)
         });
+        cell.Children.Add(control);
+        FieldsHost.Children.Add(cell);
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e)
