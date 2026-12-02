@@ -187,6 +187,13 @@ public sealed class FirebaseService
         await _db.Collection(ExpensesCollection).AddAsync(record);
     }
 
+    public async Task UpdateExpenseAsync(ExpenseRecord record)
+    {
+        if (_db == null || string.IsNullOrWhiteSpace(record.Id))
+            throw new InvalidOperationException("Invalid expense record.");
+        await _db.Collection(ExpensesCollection).Document(record.Id).SetAsync(record, SetOptions.MergeAll);
+    }
+
     public async Task AddExpensesBatchAsync(IEnumerable<ExpenseRecord> records)
     {
         if (_db == null) throw new InvalidOperationException("Firestore is not connected.");
@@ -221,6 +228,13 @@ public sealed class FirebaseService
         await _db.Collection(IncomeCollection).AddAsync(record);
     }
 
+    public async Task UpdateIncomeAsync(IncomeRecord record)
+    {
+        if (_db == null || string.IsNullOrWhiteSpace(record.Id))
+            throw new InvalidOperationException("Invalid income record.");
+        await _db.Collection(IncomeCollection).Document(record.Id).SetAsync(record, SetOptions.MergeAll);
+    }
+
     public async Task AddIncomeBatchAsync(IEnumerable<IncomeRecord> records)
     {
         if (_db == null) throw new InvalidOperationException("Firestore is not connected.");
@@ -253,6 +267,13 @@ public sealed class FirebaseService
         if (_db == null) throw new InvalidOperationException("Firestore is not connected.");
         record.CreatedAt = Timestamp.GetCurrentTimestamp();
         await _db.Collection(InvestmentsCollection).AddAsync(record);
+    }
+
+    public async Task UpdateInvestmentAsync(InvestmentRecord record)
+    {
+        if (_db == null || string.IsNullOrWhiteSpace(record.Id))
+            throw new InvalidOperationException("Invalid investment record.");
+        await _db.Collection(InvestmentsCollection).Document(record.Id).SetAsync(record, SetOptions.MergeAll);
     }
 
     public async Task AddInvestmentsBatchAsync(IEnumerable<InvestmentRecord> records)

@@ -14,6 +14,7 @@ public partial class IncomeView : UserControl
     private AppState? _state;
     private string _activeViewTab = "all";
     private bool _buildingRates;
+    private string? _editingId;
 
     public IncomeView()
     {
@@ -247,6 +248,7 @@ public partial class IncomeView : UserControl
             }
             rec = new IncomeRecord
             {
+                Id = _editingId ?? string.Empty,
                 Date = date,
                 Itype = "By Client",
                 Cat = ClientCatInput.SelectedItem as string ?? FinanceConstants.ClientIncomeCats[0],
@@ -270,6 +272,7 @@ public partial class IncomeView : UserControl
             string src = (SourceInput.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Direct";
             rec = new IncomeRecord
             {
+                Id = _editingId ?? string.Empty,
                 Date = date,
                 Itype = "By Candidate",
                 Cat = CandCatInput.SelectedItem as string ?? FinanceConstants.CandidateIncomeCats[0],
@@ -287,25 +290,82 @@ public partial class IncomeView : UserControl
 
         try
         {
-            await _state.Firebase.AddIncomeAsync(rec);
-            ClientCoInput.Text = string.Empty;
-            ClientCountryInput.Text = string.Empty;
-            CandCountInput.Text = string.Empty;
-            ForeignAmtInput.Text = string.Empty;
-            InrAmtDisplay.Text = string.Empty;
-            CandClientInput.Text = string.Empty;
-            CandCountryInput.Text = string.Empty;
-            CandNameInput.Text = string.Empty;
-            SubagentInput.Text = string.Empty;
-            RecruiterInput.Text = string.Empty;
-            BdInput.Text = string.Empty;
-            CandAmtInput.Text = string.Empty;
-            NoteInput.Text = string.Empty;
+            if (_editingId != null)
+                await _state.Firebase.UpdateIncomeAsync(rec);
+            else
+                await _state.Firebase.AddIncomeAsync(rec);
+            ResetForm();
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Failed to save income: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private void EditIncome_Click(object sender, RoutedEventArgs e)
+    {
+        if (_state == null) return;
+        if (sender is Button btn && btn.Tag is string id)
+        {
+            var rec = _state.Firebase.Income.FirstOrDefault(x => x.Id == id);
+            if (rec == null) return;
+
+            _editingId = rec.Id;
+            if (DateTime.TryParse(rec.Date, out var dt))
+                DateInput.SelectedDate = dt;
+            NoteInput.Text = rec.Note;
+
+            if (rec.Itype == "By Client")
+            {
+                TypeOfIncomeInput.SelectedIndex = 0;
+                ClientCatInput.SelectedItem = rec.Cat;
+                ClientCoInput.Text = rec.Client;
+                ClientCountryInput.Text = rec.Country;
+                CandCountInput.Text = rec.CandCount;
+                CurrencyInput.SelectedValue = string.IsNullOrEmpty(rec.Cur) ? "USD" : rec.Cur;
+                ForeignAmtInput.Text = rec.Famt?.ToString(CultureInfo.InvariantCulture) ?? "";
+                RateInput.Text = rec.Rate?.ToString(CultureInfo.InvariantCulture) ?? "1";
+                UpdateInrPreview();
+            }
+            else
+            {
+                TypeOfIncomeInput.SelectedIndex = 1;
+                CandCatInput.SelectedItem = rec.Cat;
+                CandClientInput.Text = rec.Client;
+                CandCountryInput.Text = rec.Country;
+                CandNameInput.Text = rec.Cand;
+                SourceInput.SelectedIndex = rec.Src == "Subagent" ? 1 : 0;
+                SubagentInput.Text = rec.Sub;
+                RecruiterInput.Text = rec.Recr;
+                BdInput.Text = rec.Bd;
+                CandAmtInput.Text = rec.Amt.ToString(CultureInfo.InvariantCulture);
+            }
+
+            SubmitBtn.Content = "Save";
+            CancelEditBtn.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void CancelEdit_Click(object sender, RoutedEventArgs e) => ResetForm();
+
+    private void ResetForm()
+    {
+        _editingId = null;
+        ClientCoInput.Text = string.Empty;
+        ClientCountryInput.Text = string.Empty;
+        CandCountInput.Text = string.Empty;
+        ForeignAmtInput.Text = string.Empty;
+        InrAmtDisplay.Text = string.Empty;
+        CandClientInput.Text = string.Empty;
+        CandCountryInput.Text = string.Empty;
+        CandNameInput.Text = string.Empty;
+        SubagentInput.Text = string.Empty;
+        RecruiterInput.Text = string.Empty;
+        BdInput.Text = string.Empty;
+        CandAmtInput.Text = string.Empty;
+        NoteInput.Text = string.Empty;
+        SubmitBtn.Content = "+ Add";
+        CancelEditBtn.Visibility = Visibility.Collapsed;
     }
 
     private async void DeleteIncome_Click(object sender, RoutedEventArgs e)

@@ -11,6 +11,7 @@ namespace TctFinance.Views;
 public partial class InvestmentView : UserControl
 {
     private AppState? _state;
+    private string? _editingId;
 
     public InvestmentView()
     {
@@ -87,6 +88,7 @@ public partial class InvestmentView : UserControl
 
         var rec = new InvestmentRecord
         {
+            Id = _editingId ?? string.Empty,
             Date = (DateInput.SelectedDate ?? DateTime.Today).ToString("yyyy-MM-dd"),
             Branch = BranchInput.SelectedItem as string ?? "Bangalore",
             Type = TypeInput.SelectedItem as string ?? FinanceConstants.InvestmentTypes[0],
@@ -96,14 +98,48 @@ public partial class InvestmentView : UserControl
 
         try
         {
-            await _state.Firebase.AddInvestmentAsync(rec);
-            AmtInput.Text = string.Empty;
-            NoteInput.Text = string.Empty;
+            if (_editingId != null)
+                await _state.Firebase.UpdateInvestmentAsync(rec);
+            else
+                await _state.Firebase.AddInvestmentAsync(rec);
+            ResetForm();
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Failed to save investment: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private void EditInvestment_Click(object sender, RoutedEventArgs e)
+    {
+        if (_state == null) return;
+        if (sender is Button btn && btn.Tag is string id)
+        {
+            var rec = _state.Firebase.Investments.FirstOrDefault(x => x.Id == id);
+            if (rec == null) return;
+
+            _editingId = rec.Id;
+            if (DateTime.TryParse(rec.Date, out var dt))
+                DateInput.SelectedDate = dt;
+            BranchInput.SelectedItem = rec.Branch;
+            TypeInput.SelectedItem = rec.Type;
+            AmtInput.Text = rec.Amt.ToString(CultureInfo.InvariantCulture);
+            NoteInput.Text = rec.Note;
+
+            SubmitBtn.Content = "Save";
+            CancelEditBtn.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void CancelEdit_Click(object sender, RoutedEventArgs e) => ResetForm();
+
+    private void ResetForm()
+    {
+        _editingId = null;
+        AmtInput.Text = string.Empty;
+        NoteInput.Text = string.Empty;
+        SubmitBtn.Content = "+ Add";
+        CancelEditBtn.Visibility = Visibility.Collapsed;
     }
 
     private async void DeleteInvestment_Click(object sender, RoutedEventArgs e)

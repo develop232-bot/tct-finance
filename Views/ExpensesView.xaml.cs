@@ -11,6 +11,7 @@ namespace TctFinance.Views;
 public partial class ExpensesView : UserControl
 {
     private AppState? _state;
+    private string? _editingId;
 
     public ExpensesView()
     {
@@ -160,6 +161,7 @@ public partial class ExpensesView : UserControl
         var cat = CategoryInput.SelectedItem as string ?? "Employee";
         var record = new ExpenseRecord
         {
+            Id = _editingId ?? string.Empty,
             Date = (DateInput.SelectedDate ?? DateTime.Today).ToString("yyyy-MM-dd"),
             Branch = BranchInput.SelectedItem as string ?? "Bangalore",
             Group = cat,
@@ -172,16 +174,54 @@ public partial class ExpensesView : UserControl
 
         try
         {
-            await _state.Firebase.AddExpenseAsync(record);
-            AmtInput.Text = string.Empty;
-            NoteInput.Text = string.Empty;
-            WhoInput.Text = string.Empty;
-            RoleInput.Text = string.Empty;
+            if (_editingId != null)
+                await _state.Firebase.UpdateExpenseAsync(record);
+            else
+                await _state.Firebase.AddExpenseAsync(record);
+            ResetForm();
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Failed to save expense: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private void EditExpense_Click(object sender, RoutedEventArgs e)
+    {
+        if (_state == null) return;
+        if (sender is Button btn && btn.Tag is string id)
+        {
+            var rec = _state.Firebase.Expenses.FirstOrDefault(x => x.Id == id);
+            if (rec == null) return;
+
+            _editingId = rec.Id;
+            if (DateTime.TryParse(rec.Date, out var dt))
+                DateInput.SelectedDate = dt;
+            BranchInput.SelectedItem = rec.Branch;
+            CategoryInput.SelectedItem = rec.Group;
+            UpdateCategoryFields();
+            TypeInput.SelectedItem = rec.Type;
+            WhoInput.Text = rec.Who;
+            RoleInput.Text = rec.Role;
+            AmtInput.Text = rec.Amt.ToString(CultureInfo.InvariantCulture);
+            NoteInput.Text = rec.Note;
+
+            SubmitBtn.Content = "Save";
+            CancelEditBtn.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void CancelEdit_Click(object sender, RoutedEventArgs e) => ResetForm();
+
+    private void ResetForm()
+    {
+        _editingId = null;
+        AmtInput.Text = string.Empty;
+        NoteInput.Text = string.Empty;
+        WhoInput.Text = string.Empty;
+        RoleInput.Text = string.Empty;
+        SubmitBtn.Content = "+ Add";
+        CancelEditBtn.Visibility = Visibility.Collapsed;
     }
 
     private async void DeleteExpense_Click(object sender, RoutedEventArgs e)
