@@ -93,6 +93,26 @@ public partial class ExpensesView : UserControl
         UpdateWhoSuggestions();
     }
 
+    private void WhoInput_Changed(object sender, EventArgs e)
+    {
+        if (_state == null || _editingId != null) return;
+        var cat = CategoryInput.SelectedItem as string ?? "Employee";
+        if (cat != "Employee") return;
+
+        var name = (WhoInput.SelectedItem as string ?? WhoInput.Text ?? string.Empty).Trim();
+        if (string.IsNullOrEmpty(name)) return;
+
+        var match = _state.Firebase.Expenses
+            .Where(x => x.Group == "Employee"
+                        && string.Equals(x.Who?.Trim(), name, StringComparison.OrdinalIgnoreCase)
+                        && !string.IsNullOrWhiteSpace(x.Role))
+            .OrderByDescending(x => x.Date)
+            .FirstOrDefault();
+
+        if (match != null)
+            RoleInput.Text = match.Role.Trim();
+    }
+
     private void UpdateCategoryFields()
     {
         var cat = CategoryInput.SelectedItem as string ?? "Employee";
