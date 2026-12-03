@@ -174,9 +174,19 @@ public static class ExcelService
             else if (ty == null) err = "type of income";
             else if (ty == "By Client")
             {
-                var ct = Pick(GetVal(r, "category"), FinanceConstants.ClientIncomeCats);
+                var rawCat = GetVal(r, "category");
+                var ct = Pick(rawCat, FinanceConstants.ClientIncomeCats);
+                if (ct == null)
+                {
+                    var nkCat = NormalizeKey(rawCat);
+                    if (nkCat is "nominatedcandidates" or "nominated") ct = "Nominated Candidate";
+                    else if (nkCat is "tct" or "tctcandidates") ct = "TCT Candidate";
+                    else if (nkCat is "ticketreimbursements") ct = "Ticket Reimbursement";
+                    else if (nkCat is "other") ct = "Others";
+                }
                 var cc = GetVal(r, "clientconame", "client", "clientname").Trim();
                 var co = GetVal(r, "country").Trim();
+                var cd = GetVal(r, "candidatename", "candidate").Trim();
                 var cno = GetVal(r, "numberofcandidates", "noofcandidates", "candidatescount", "candidatenumber", "candidateno", "candno").Trim();
                 var cu = GetVal(r, "currency").Trim().ToUpperInvariant();
                 var faOk = TryParseDouble(GetVal(r, "foreignamount", "amountincurrency"), out var fa);
@@ -200,6 +210,7 @@ public static class ExcelService
                         Cat = ct!,
                         Client = cc,
                         Country = co,
+                        Cand = cd,
                         CandCount = cno,
                         Cur = cu,
                         Famt = fa,
