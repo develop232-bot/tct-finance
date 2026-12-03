@@ -163,6 +163,72 @@
                                 Cursor="Hand"/>
                     </StackPanel>
                 </Grid>
+
+                <!-- Staged Upload Preview (Submit / Reset before saving) -->
+                <Border x:Name="UploadPreviewPanel"
+                        Background="{DynamicResource SoftBrush}"
+                        BorderBrush="{DynamicResource AccentBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12"
+                        Margin="0,10,0,0"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock x:Name="UploadPreviewTitle"
+                                       FontSize="12.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource InkBrush}"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="ResetUploadBtn"
+                                        Content="Reset"
+                                        Click="ResetUpload_Click"
+                                        Padding="12,5"
+                                        Margin="0,0,8,0"
+                                        FontSize="12"
+                                        Background="{DynamicResource PanelBrush}"
+                                        Foreground="{DynamicResource InkBrush}"
+                                        BorderBrush="{DynamicResource LineBrush}"
+                                        BorderThickness="1"
+                                        Cursor="Hand"/>
+                                <Button x:Name="SubmitUploadBtn"
+                                        Content="✓ Submit"
+                                        Click="SubmitUpload_Click"
+                                        Padding="14,5"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Background="#10b981"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        Cursor="Hand"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <DataGrid x:Name="UploadPreviewGrid"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="{DynamicResource LineBrush}"
+                                  Background="Transparent"
+                                  RowBackground="Transparent"
+                                  BorderThickness="0"
+                                  CanUserAddRows="False"
+                                  MaxHeight="180">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="90"/>
+                                <DataGridTextColumn Header="Branch" Binding="{Binding Branch}" Width="95"/>
+                                <DataGridTextColumn Header="Category" Binding="{Binding Group}" Width="100"/>
+                                <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="100"/>
+                                <DataGridTextColumn Header="Name / Country" Binding="{Binding Who}" Width="140"/>
+                                <DataGridTextColumn Header="Designation" Binding="{Binding Role}" Width="110"/>
+                                <DataGridTextColumn Header="Amount" Binding="{Binding Amt}" Width="95"/>
+                                <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </Border>
 

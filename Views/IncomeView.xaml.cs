@@ -15,6 +15,7 @@ public partial class IncomeView : UserControl
     private string _activeViewTab = "all";
     private bool _buildingRates;
     private string? _editingId;
+    private List<IncomeRecord> _pendingUpload = new();
 
     public IncomeView()
     {
@@ -389,7 +390,7 @@ public partial class IncomeView : UserControl
             ExcelService.SaveIncomeTemplate(dlg.FileName);
     }
 
-    private async void UploadExcel_Click(object sender, RoutedEventArgs e)
+    private void UploadExcel_Click(object sender, RoutedEventArgs e)
     {
         if (_state == null) return;
         var dlg = new OpenFileDialog { Filter = "Excel or CSV (*.xlsx;*.csv)|*.xlsx;*.csv" };
@@ -398,13 +399,65 @@ public partial class IncomeView : UserControl
         try
         {
             var (items, msg) = ExcelService.ParseIncomeFile(dlg.FileName, _state.Firebase.Rates);
+            _pendingUpload = items;
+            UploadMsgText.Text = msg.Replace("added.", "ready to upload.");
+
             if (items.Count > 0)
-                await _state.Firebase.AddIncomeBatchAsync(items);
-            UploadMsgText.Text = msg;
+            {
+                var fileName = System.IO.Path.GetFileName(dlg.FileName);
+                UploadPreviewTitle.Text = $"{fileName} — {items.Count} row(s) | Total: {Formatters.Fmt(items.Sum(x => x.Amt))}";
+                UploadPreviewGrid.ItemsSource = items;
+                UploadPreviewPanel.Visibility = Visibility.Visible;
+                SubmitUploadBtn.Content = $"✓ Submit ({items.Count})";
+                SubmitUploadBtn.IsEnabled = true;
+            }
+            else
+            {
+                UploadPreviewPanel.Visibility = Visibility.Collapsed;
+            }
         }
         catch (Exception ex)
         {
+            _pendingUpload.Clear();
+            UploadPreviewPanel.Visibility = Visibility.Collapsed;
             UploadMsgText.Text = $"Could not read this file: {ex.Message}";
         }
+    }
+
+    private async void SubmitUpload_Click(object sender, RoutedEventArgs e)
+    {
+        if (_state == null || _pendingUpload.Count == 0) return;
+
+        SubmitUploadBtn.IsEnabled = false;
+        ResetUploadBtn.IsEnabled = false;
+        SubmitUploadBtn.Content = "Uploading...";
+
+        try
+        {
+            var toUpload = _pendingUpload.ToList();
+            _pendingUpload.Clear();
+            await _state.Firebase.AddIncomeBatchAsync(toUpload);
+            UploadMsgText.Text = $"{toUpload.Count} income row(s) uploaded to live database.";
+            UploadPreviewGrid.ItemsSource = null;
+            UploadPreviewPanel.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Upload failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            SubmitUploadBtn.IsEnabled = true;
+            ResetUploadBtn.IsEnabled = true;
+            SubmitUploadBtn.Content = "✓ Submit";
+        }
+    }
+
+    private void ResetUpload_Click(object sender, RoutedEventArgs e)
+    {
+        _pendingUpload.Clear();
+        UploadPreviewGrid.ItemsSource = null;
+        UploadPreviewPanel.Visibility = Visibility.Collapsed;
+        UploadMsgText.Text = "Upload cleared. Download the format, fill in your details, then upload the file here.";
     }
 }
