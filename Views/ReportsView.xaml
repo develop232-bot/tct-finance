@@ -39,7 +39,7 @@
                     </StackPanel>
                 </Grid>
 
-                <Grid>
+                <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="12"/>
@@ -68,6 +68,42 @@
                     <StackPanel Grid.Column="6">
                         <TextBlock Text="Report Section" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
                         <ComboBox x:Name="SectionFilterInput" FontSize="12" Padding="8,6" SelectionChanged="Filter_Changed"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Row 2: Custom Expense Category / Type / Staff or Client / P&L Grouping -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Expense Category" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="ExpCatFilterInput" FontSize="12" Padding="8,6" SelectionChanged="ExpCatFilter_Changed"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Expense Type" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="ExpTypeFilterInput" FontSize="12" Padding="8,6" SelectionChanged="Filter_Changed"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Staff / Client / Country" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="EntityFilterInput" IsEditable="True" FontSize="12" Padding="8,6" SelectionChanged="Filter_Changed" TextBoxBase.TextChanged="Filter_Changed"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="P&amp;L Grouping" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="PlGroupingInput" FontSize="12" Padding="8,6" SelectionChanged="Filter_Changed">
+                            <ComboBoxItem Content="Monthly" IsSelected="True"/>
+                            <ComboBoxItem Content="Daily"/>
+                        </ComboBox>
                     </StackPanel>
                 </Grid>
             </StackPanel>
@@ -195,7 +231,7 @@
                 </Grid>
                 <DataGrid x:Name="PlGrid" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource LineBrush}" Background="Transparent" RowBackground="Transparent" BorderThickness="0" CanUserAddRows="False" MaxHeight="280">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Date" Binding="{Binding DateFmt}" Width="*"/>
+                        <DataGridTextColumn Header="Period" Binding="{Binding DateFmt}" Width="*"/>
                         <DataGridTextColumn Header="Income" Binding="{Binding IncFmt}" Width="140"/>
                         <DataGridTextColumn Header="Expenses" Binding="{Binding ExpFmt}" Width="140"/>
                         <DataGridTextColumn Header="Net Profit / Loss" Binding="{Binding PlFmt}" Width="160"/>

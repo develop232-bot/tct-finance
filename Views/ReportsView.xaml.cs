@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -18,7 +19,7 @@ public partial class ReportsView : UserControl
     private List<IncomeRecord> _incCand = new();
     private List<ExpenseRecord> _expList = new();
     private List<InvestmentRecord> _invList = new();
-    private List<(string Date, double Income, double Expenses, double Pl)> _plData = new();
+    private List<(string Period, double Income, double Expenses, double Pl)> _plData = new();
 
     public ReportsView()
     {
@@ -42,6 +43,13 @@ public partial class ReportsView : UserControl
         SectionFilterInput.SelectedValuePath = "Key";
         SectionFilterInput.SelectedValue = "all";
 
+        var cats = new List<string> { "All Categories" };
+        cats.AddRange(FinanceConstants.ExpenseTypes.Keys);
+        ExpCatFilterInput.ItemsSource = cats;
+        ExpCatFilterInput.SelectedIndex = 0;
+
+        PopulateExpenseTypes("All Categories");
+
         _initializing = false;
     }
 
@@ -53,6 +61,28 @@ public partial class ReportsView : UserControl
         Refresh();
     }
 
+    private void PopulateExpenseTypes(string category)
+    {
+        var prev = ExpTypeFilterInput.SelectedItem as string;
+        var types = new List<string> { "All Types" };
+        if (category == "All Categories")
+            types.AddRange(FinanceConstants.ExpenseTypes.Values.SelectMany(v => v).Distinct());
+        else if (FinanceConstants.ExpenseTypes.TryGetValue(category, out var list))
+            types.AddRange(list);
+
+        _initializing = true;
+        ExpTypeFilterInput.ItemsSource = types;
+        ExpTypeFilterInput.SelectedItem = prev != null && types.Contains(prev) ? prev : "All Types";
+        _initializing = false;
+    }
+
+    private void ExpCatFilter_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing) return;
+        PopulateExpenseTypes(ExpCatFilterInput.SelectedItem as string ?? "All Categories");
+        Refresh();
+    }
+
     public void Refresh()
     {
         if (_state == null || _initializing) return;
@@ -60,27 +90,59 @@ public partial class ReportsView : UserControl
         var selectedB = BranchFilterInput.SelectedItem as string ?? "All";
         var branches = new List<string> { "All" };
         branches.AddRange(_state.Firebase.Branches);
+
+        var entityText = EntityFilterInput.Text ?? "All";
+        var entities = new List<string> { "All" };
+        entities.AddRange(
+            _state.Firebase.Expenses.Select(x => x.Who)
+                .Concat(_state.Firebase.Income.Select(x => x.Client))
+                .Concat(_state.Firebase.Income.Select(x => x.Country))
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(x => x));
+
         _initializing = true;
         BranchFilterInput.ItemsSource = branches;
         BranchFilterInput.SelectedItem = branches.Contains(selectedB) ? selectedB : "All";
+
+        EntityFilterInput.ItemsSource = entities;
+        if (string.IsNullOrWhiteSpace(entityText)) entityText = "All";
+        EntityFilterInput.Text = entityText;
         _initializing = false;
 
         string from = (FromDateInput.SelectedDate ?? new DateTime(DateTime.Now.Year, 1, 1)).ToString("yyyy-MM-dd");
         string to = (ToDateInput.SelectedDate ?? new DateTime(DateTime.Now.Year, 12, 31)).ToString("yyyy-MM-dd");
         string branch = BranchFilterInput.SelectedItem as string ?? "All";
         string section = SectionFilterInput.SelectedValue as string ?? "all";
+        string expCat = ExpCatFilterInput.SelectedItem as string ?? "All Categories";
+        string expType = ExpTypeFilterInput.SelectedItem as string ?? "All Types";
+        string entityQuery = (EntityFilterInput.Text ?? string.Empty).Trim();
+        bool hasEntity = !string.IsNullOrEmpty(entityQuery) && !entityQuery.Equals("All", StringComparison.OrdinalIgnoreCase);
+        bool isMonthly = (PlGroupingInput.SelectedItem as ComboBoxItem)?.Content?.ToString() != "Daily";
 
         bool InRange(string d) => !string.IsNullOrEmpty(d) && string.CompareOrdinal(d, from) >= 0 && string.CompareOrdinal(d, to) <= 0;
 
         _incAll = _state.Firebase.Income
-            .Where(x => InRange(x.Date) && (branch == "All" || string.IsNullOrEmpty(x.Branch) || x.Branch == branch))
+            .Where(x => InRange(x.Date)
+                        && (branch == "All" || string.IsNullOrEmpty(x.Branch) || x.Branch == branch)
+                        && (!hasEntity
+                            || x.Client.Contains(entityQuery, StringComparison.OrdinalIgnoreCase)
+                            || x.Country.Contains(entityQuery, StringComparison.OrdinalIgnoreCase)
+                            || x.Cand.Contains(entityQuery, StringComparison.OrdinalIgnoreCase)))
             .OrderByDescending(x => x.Date)
             .ToList();
         _incClient = _incAll.Where(x => x.Itype == "By Client").ToList();
         _incCand = _incAll.Where(x => x.Itype != "By Client").ToList();
 
         _expList = _state.Firebase.Expenses
-            .Where(x => InRange(x.Date) && (branch == "All" || x.Branch == branch))
+            .Where(x => InRange(x.Date)
+                        && (branch == "All" || x.Branch == branch)
+                        && (expCat == "All Categories" || x.Group == expCat)
+                        && (expType == "All Types" || x.Type == expType)
+                        && (!hasEntity
+                            || x.Who.Contains(entityQuery, StringComparison.OrdinalIgnoreCase)
+                            || x.Role.Contains(entityQuery, StringComparison.OrdinalIgnoreCase)))
             .OrderByDescending(x => x.Date)
             .ToList();
 
@@ -89,19 +151,41 @@ public partial class ReportsView : UserControl
             .OrderByDescending(x => x.Date)
             .ToList();
 
-        var dates = _incAll.Select(x => x.Date)
-            .Concat(_expList.Select(x => x.Date))
-            .Where(d => !string.IsNullOrEmpty(d))
-            .Distinct()
-            .OrderBy(d => d)
-            .ToList();
-
-        _plData = dates.Select(d =>
+        if (isMonthly)
         {
-            double i = _incAll.Where(x => x.Date == d).Sum(x => x.Amt);
-            double e = _expList.Where(x => x.Date == d).Sum(x => x.Amt);
-            return (d, i, e, i - e);
-        }).ToList();
+            var months = _incAll.Select(x => x.Date.Length >= 7 ? x.Date[..7] : "")
+                .Concat(_expList.Select(x => x.Date.Length >= 7 ? x.Date[..7] : ""))
+                .Where(m => m.Length == 7)
+                .Distinct()
+                .OrderBy(m => m)
+                .ToList();
+
+            _plData = months.Select(m =>
+            {
+                double i = _incAll.Where(x => x.Date.StartsWith(m, StringComparison.Ordinal)).Sum(x => x.Amt);
+                double e = _expList.Where(x => x.Date.StartsWith(m, StringComparison.Ordinal)).Sum(x => x.Amt);
+                string label = DateTime.TryParseExact(m + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt)
+                    ? dt.ToString("MMMM yyyy", CultureInfo.InvariantCulture)
+                    : m;
+                return (label, i, e, i - e);
+            }).ToList();
+        }
+        else
+        {
+            var dates = _incAll.Select(x => x.Date)
+                .Concat(_expList.Select(x => x.Date))
+                .Where(d => !string.IsNullOrEmpty(d))
+                .Distinct()
+                .OrderBy(d => d)
+                .ToList();
+
+            _plData = dates.Select(d =>
+            {
+                double i = _incAll.Where(x => x.Date == d).Sum(x => x.Amt);
+                double e = _expList.Where(x => x.Date == d).Sum(x => x.Amt);
+                return (Formatters.Dfmt(d), i, e, i - e);
+            }).ToList();
+        }
 
         RangeCtxText.Text = $"{(branch == "All" ? "All Branches" : branch)} - {Formatters.Dfmt(from)} to {Formatters.Dfmt(to)} (income is common to all branches)";
 
@@ -175,12 +259,14 @@ public partial class ReportsView : UserControl
             NoteDisplay = string.IsNullOrWhiteSpace(x.Note) ? "-" : x.Note
         }).ToList();
 
-        PlHeader.Text = $"Profit & Loss Daily Timeline ({_plData.Count})";
+        PlHeader.Text = isMonthly
+            ? $"Profit & Loss Monthly Summary ({_plData.Count})"
+            : $"Profit & Loss Daily Timeline ({_plData.Count})";
         PlSub.Text = $"Net P&L: {Formatters.Fmt(totalPl)}";
         PlSub.Foreground = totalPl >= 0 ? green : red;
         PlGrid.ItemsSource = _plData.Select(x => new
         {
-            DateFmt = Formatters.Dfmt(x.Date),
+            DateFmt = x.Period,
             IncFmt = Formatters.Fmt(x.Income),
             ExpFmt = Formatters.Fmt(x.Expenses),
             PlFmt = Formatters.Fmt(x.Pl)

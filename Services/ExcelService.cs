@@ -451,12 +451,12 @@ public static class ExcelService
         if (reportView is "all" or "pl")
         {
             var ws = wb.Worksheets.Add("P&L");
-            string[] h = { "Date", "Income", "Expenses", "P&L" };
+            string[] h = { "Period", "Income", "Expenses", "P&L" };
             WriteHeader(ws, h);
             int r = 2;
             foreach (var x in plData)
             {
-                ws.Cell(r, 1).Value = Formatters.Dfmt(x.Date);
+                ws.Cell(r, 1).Value = x.Date;
                 ws.Cell(r, 2).Value = x.Income;
                 ws.Cell(r, 3).Value = x.Expenses;
                 ws.Cell(r, 4).Value = x.Pl;
@@ -537,9 +537,9 @@ public static class ExcelService
         if (reportView is "all" or "pl")
         {
             Section("P&L");
-            AddRow("Date", "Income", "Expenses", "P&L");
+            AddRow("Period", "Income", "Expenses", "P&L");
             foreach (var x in plData)
-                AddRow(Formatters.Dfmt(x.Date), x.Income, x.Expenses, x.Pl);
+                AddRow(x.Date, x.Income, x.Expenses, x.Pl);
             if (plData.Count > 0)
                 AddRow("Total", plData.Sum(x => x.Income), plData.Sum(x => x.Expenses), plData.Sum(x => x.Pl));
         }
