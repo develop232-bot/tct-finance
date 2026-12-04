@@ -33,11 +33,11 @@ public partial class ReportsView : UserControl
         {
             new("all", "All Sections"),
             new("inc", "All Income (Client & Candidate)"),
-            new("inc_client", "Income - By Client only"),
-            new("inc_candidate", "Income - By Candidate only"),
-            new("exp", "Expenses only"),
-            new("pl", "Profit & Loss only"),
-            new("inv", "Investment only")
+            new("inc_client", "Income - By Client"),
+            new("inc_candidate", "Income - By Candidate"),
+            new("exp", "Expenses"),
+            new("pl", "Profit & Loss"),
+            new("inv", "Investment")
         };
         SectionFilterInput.DisplayMemberPath = "Label";
         SectionFilterInput.SelectedValuePath = "Key";
