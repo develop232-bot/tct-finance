@@ -231,7 +231,8 @@ public static class FinanceConstants
         ["Employee"] = new[] { "Salary", "OT", "Incentives", "BD Incentive", "Recruiter Incentive", "Admin Incentive", "Travel Allowance", "Bonus", "Others" },
         ["Utility"] = new[] { "Rent", "EB", "Phone bill", "Mobile bill", "Tea", "Tax", "Others" },
         ["Interview Trip"] = new[] { "Hotel", "Flight", "Cab", "Venue", "Trade test", "Food", "Commission", "Other" },
-        ["Business Trip"] = new[] { "Flight", "Cab", "Hotel", "Food", "Other" }
+        ["Business Trip"] = new[] { "Flight", "Cab", "Hotel", "Food", "Other" },
+        ["Candidate"] = new[] { "Mofa", "Ticket", "Trade Test", "Emigration", "Others" }
     };
 
     public static readonly string[] MonthNames =

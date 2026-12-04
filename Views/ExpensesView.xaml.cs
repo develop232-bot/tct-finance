@@ -83,7 +83,7 @@ public partial class ExpensesView : UserControl
             }).ToList();
         }
 
-        var grp = new[] { "Employee", "Utility", "Interview Trip", "Business Trip" };
+        var grp = new[] { "Employee", "Utility", "Interview Trip", "Business Trip", "Candidate" };
         var pie = grp.Select(g => (g, list.Where(x => x.Group == g).Sum(x => x.Amt))).ToList();
         ExpensePieChart.SetData("Expenses by category", ctx, pie);
     }
@@ -127,6 +127,7 @@ public partial class ExpensesView : UserControl
         {
             "Employee" => "Employee name",
             "Interview Trip" => "Client name",
+            "Candidate" => "Client name",
             "Business Trip" => "Country",
             _ => "Not needed"
         };
@@ -135,9 +136,11 @@ public partial class ExpensesView : UserControl
         WhoInput.IsEnabled = cat != "Utility";
         if (cat == "Utility") WhoInput.Text = string.Empty;
 
-        RoleWrap.Visibility = cat == "Employee" ? Visibility.Visible : Visibility.Collapsed;
-        RoleInput.IsEnabled = cat == "Employee";
-        if (cat != "Employee") RoleInput.Text = string.Empty;
+        bool showRoleOrCand = cat is "Employee" or "Candidate";
+        RoleLabel.Text = cat == "Candidate" ? "Candidate name" : "Designation";
+        RoleWrap.Visibility = showRoleOrCand ? Visibility.Visible : Visibility.Collapsed;
+        RoleInput.IsEnabled = showRoleOrCand;
+        if (!showRoleOrCand) RoleInput.Text = string.Empty;
     }
 
     private void UpdateWhoSuggestions()
@@ -153,11 +156,11 @@ public partial class ExpensesView : UserControl
                 .OrderBy(x => x)
                 .ToList();
         }
-        else if (cat == "Interview Trip")
+        else if (cat is "Interview Trip" or "Candidate")
         {
             WhoInput.ItemsSource = _state.Firebase.Income
                 .Select(x => x.Client)
-                .Concat(_state.Firebase.Expenses.Where(x => x.Group == "Interview Trip").Select(x => x.Who))
+                .Concat(_state.Firebase.Expenses.Where(x => x.Group is "Interview Trip" or "Candidate").Select(x => x.Who))
                 .Where(x => !string.IsNullOrWhiteSpace(x))
                 .Select(x => x.Trim())
                 .Distinct()
@@ -188,7 +191,7 @@ public partial class ExpensesView : UserControl
             Group = cat,
             Type = TypeInput.SelectedItem as string ?? "Salary",
             Who = cat == "Utility" ? string.Empty : (WhoInput.Text ?? string.Empty).Trim(),
-            Role = cat == "Employee" ? (RoleInput.Text ?? string.Empty).Trim() : string.Empty,
+            Role = (cat is "Employee" or "Candidate") ? (RoleInput.Text ?? string.Empty).Trim() : string.Empty,
             Amt = amt,
             Note = (NoteInput.Text ?? string.Empty).Trim()
         };

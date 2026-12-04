@@ -84,9 +84,9 @@ public partial class DashboardView : UserControl
         MonthlyChart.SetData(ctx, monthly);
 
         // Expense pie
-        var grp = new[] { "Employee", "Utility", "Interview Trip", "Business Trip" };
+        var grp = new[] { "Employee", "Utility", "Interview Trip", "Business Trip", "Candidate" };
         var expCat = grp.Select(g => (g, expList.Where(x => x.Group == g).Sum(x => x.Amt))).ToList();
-        ExpensePieChart.SetData("Expenses by category", ctx, expCat, new[] { "#0b2a5b", "#1d4ed8", "#38bdf8", "#93c5fd" });
+        ExpensePieChart.SetData("Expenses by category", ctx, expCat, new[] { "#0b2a5b", "#1d4ed8", "#38bdf8", "#93c5fd", "#0ea5e9" });
 
         // Income pie
         var incCat = Formatters.CalcIncomeCategories(incList);

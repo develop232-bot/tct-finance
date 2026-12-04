@@ -24,6 +24,7 @@ public partial class EditRecordWindow : Window
     private TextBlock? _lblWho;
     private StackPanel? _cellWho;
     private TextBox? _tbRole;
+    private TextBlock? _lblRole;
     private StackPanel? _cellRole;
     private TextBox? _tbAmt;
     private TextBox? _tbNote;
@@ -95,7 +96,7 @@ public partial class EditRecordWindow : Window
         _cbType = AddComboRow("Type", FinanceConstants.ExpenseTypes.GetValueOrDefault(exp.Group, Array.Empty<string>()), exp.Type);
 
         (_cbWho, _lblWho, _cellWho) = AddEditableComboRow("Employee name", GetExpenseWhoSuggestions(exp.Group), exp.Who);
-        (_tbRole, _cellRole) = AddTextRowWithCell("Designation", exp.Role);
+        (_tbRole, _lblRole, _cellRole) = AddTextRowWithRefs("Designation", exp.Role);
         _tbAmt = AddTextRow("Amount (₹)", exp.Amt.ToString(CultureInfo.InvariantCulture));
         _tbNote = AddTextRow("Note", exp.Note);
 
@@ -111,6 +112,7 @@ public partial class EditRecordWindow : Window
             {
                 "Employee" => "Employee name",
                 "Interview Trip" => "Client name",
+                "Candidate" => "Client name",
                 "Business Trip" => "Country",
                 _ => "Not needed"
             };
@@ -119,8 +121,10 @@ public partial class EditRecordWindow : Window
             _cellWho.Visibility = g == "Utility" ? Visibility.Collapsed : Visibility.Visible;
             if (g == "Utility") _cbWho.Text = string.Empty;
 
-            _cellRole.Visibility = g == "Employee" ? Visibility.Visible : Visibility.Collapsed;
-            if (g != "Employee") _tbRole.Text = string.Empty;
+            bool showRoleOrCand = g is "Employee" or "Candidate";
+            _lblRole!.Text = g == "Candidate" ? "Candidate name" : "Designation";
+            _cellRole.Visibility = showRoleOrCand ? Visibility.Visible : Visibility.Collapsed;
+            if (!showRoleOrCand) _tbRole.Text = string.Empty;
         }
 
         _cbGroup.SelectionChanged += (_, _) =>
@@ -162,11 +166,11 @@ public partial class EditRecordWindow : Window
                 .OrderBy(x => x)
                 .ToList();
         }
-        if (cat == "Interview Trip")
+        if (cat is "Interview Trip" or "Candidate")
         {
             return _state.Firebase.Income
                 .Select(x => x.Client)
-                .Concat(_state.Firebase.Expenses.Where(x => x.Group == "Interview Trip").Select(x => x.Who))
+                .Concat(_state.Firebase.Expenses.Where(x => x.Group is "Interview Trip" or "Candidate").Select(x => x.Who))
                 .Where(x => !string.IsNullOrWhiteSpace(x))
                 .Select(x => x.Trim())
                 .Distinct()
@@ -302,14 +306,20 @@ public partial class EditRecordWindow : Window
 
     private (TextBox Box, StackPanel Cell) AddTextRowWithCell(string label, string text)
     {
+        var (box, _, cell) = AddTextRowWithRefs(label, text);
+        return (box, cell);
+    }
+
+    private (TextBox Box, TextBlock Label, StackPanel Cell) AddTextRowWithRefs(string label, string text)
+    {
         var tb = new TextBox
         {
             Text = text ?? string.Empty,
             FontSize = 12,
             Padding = new Thickness(8, 6, 8, 6)
         };
-        var (_, cell) = AddFieldCellWithRefs(label, tb);
-        return (tb, cell);
+        var (lbl, cell) = AddFieldCellWithRefs(label, tb);
+        return (tb, lbl, cell);
     }
 
     private void AddFieldCell(string label, UIElement control) => AddFieldCellWithRefs(label, control);
@@ -347,7 +357,7 @@ public partial class EditRecordWindow : Window
                 _expense.Group = g;
                 _expense.Type = _cbType!.SelectedItem as string ?? "Salary";
                 _expense.Who = g == "Utility" ? string.Empty : (_cbWho!.Text ?? string.Empty).Trim();
-                _expense.Role = g == "Employee" ? _tbRole!.Text.Trim() : string.Empty;
+                _expense.Role = (g is "Employee" or "Candidate") ? _tbRole!.Text.Trim() : string.Empty;
                 _expense.Amt = amt;
                 _expense.Note = _tbNote!.Text.Trim();
 

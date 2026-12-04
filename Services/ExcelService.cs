@@ -144,7 +144,7 @@ public static class ExcelService
                 Group = g!,
                 Type = t!,
                 Who = g == "Utility" ? string.Empty : who,
-                Role = g == "Employee" ? GetVal(r, "designation", "role").Trim() : string.Empty,
+                Role = (g is "Employee" or "Candidate") ? GetVal(r, "designation", "role", "candidatename", "candidate").Trim() : string.Empty,
                 Amt = a,
                 Note = GetVal(r, "note", "notes").Trim()
             });
