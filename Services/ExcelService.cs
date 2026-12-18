@@ -13,7 +13,7 @@ public static class ExcelService
     {
         using var wb = new XLWorkbook();
         var ws = wb.Worksheets.Add("Expenses");
-        string[] headers = { "Date", "Branch", "Category", "Type", "Employee / Country", "Designation", "Client", "Candidate count", "Amount", "Note" };
+        string[] headers = { "Date", "Branch", "Category", "Type", "Employee / Candidate", "Designation", "Client", "Candidate count", "Amount", "Note" };
         for (int i = 0; i < headers.Length; i++)
             ws.Cell(1, i + 1).Value = headers[i];
         ws.Row(1).Style.Font.Bold = true;
@@ -28,7 +28,7 @@ public static class ExcelService
         };
         foreach (var kv in FinanceConstants.ExpenseTypes)
             rows.Add(($"Category: {kv.Key} | Types", string.Join(", ", kv.Value)));
-        rows.Add(("Employee / Country", "Employee name or country (Business Trip). Leave blank for Utility / Candidate / Interview Trip"));
+        rows.Add(("Employee / Candidate", "Employee name or country (Business Trip). Leave blank for Utility / Candidate / Interview Trip"));
         rows.Add(("Designation", "Only for Employee rows"));
         rows.Add(("Client", "Client name for Candidate or Interview Trip rows"));
         rows.Add(("Candidate count", "Only for Candidate rows"));
@@ -122,7 +122,7 @@ public static class ExcelService
             var b = Pick(GetVal(r, "branch"), branches) ?? (branches.Count > 0 ? branches[0] : "Bangalore");
             var g = Pick(GetVal(r, "category", "group"), FinanceConstants.ExpenseTypes.Keys);
             var t = g != null ? Pick(GetVal(r, "type"), FinanceConstants.ExpenseTypes[g]) : null;
-            var empCountry = GetVal(r, "employeecountry", "employeeclientcountry", "employeename", "name", "country", "employee").Trim();
+            var empCountry = GetVal(r, "employeecandidate", "employeecountry", "employeeclientcountry", "employeename", "name", "country", "employee").Trim();
             var clientVal = GetVal(r, "client", "clientname", "employeeclientcountry", "name").Trim();
             var who = g is "Candidate" or "Interview Trip"
                 ? (string.IsNullOrEmpty(clientVal) ? empCountry : clientVal)
@@ -437,7 +437,7 @@ public static class ExcelService
         if (reportView is "all" or "exp")
         {
             var ws = wb.Worksheets.Add("Expenses");
-            string[] h = { "Date", "Branch", "Category", "Type", "Employee / Country", "Designation", "Client", "Candidate count", "Note", "Amount" };
+            string[] h = { "Date", "Branch", "Category", "Type", "Employee / Candidate", "Designation", "Client", "Candidate count", "Note", "Amount" };
             WriteHeader(ws, h);
             int r = 2;
             foreach (var x in expList)
@@ -540,7 +540,7 @@ public static class ExcelService
         if (reportView is "all" or "exp")
         {
             Section("Expenses");
-            AddRow("Date", "Branch", "Category", "Type", "Employee / Country", "Designation", "Client", "Candidate count", "Note", "Amount");
+            AddRow("Date", "Branch", "Category", "Type", "Employee / Candidate", "Designation", "Client", "Candidate count", "Note", "Amount");
             foreach (var x in expList)
             {
                 var cols = Formatters.ExpenseColumns(x, "");

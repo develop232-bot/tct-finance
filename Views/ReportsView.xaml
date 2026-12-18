@@ -213,7 +213,7 @@
                         <DataGridTextColumn Header="Branch" Binding="{Binding Branch}" Width="100"/>
                         <DataGridTextColumn Header="Category" Binding="{Binding Group}" Width="110"/>
                         <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="115"/>
-                        <DataGridTextColumn Header="Employee / Country" Binding="{Binding EmployeeDisplay}" Width="145"/>
+                        <DataGridTextColumn Header="Employee / Candidate" Binding="{Binding EmployeeDisplay}" Width="145"/>
                         <DataGridTextColumn Header="Designation" Binding="{Binding RoleDisplay}" Width="105"/>
                         <DataGridTextColumn Header="Client" Binding="{Binding ClientDisplay}" Width="130"/>
                         <DataGridTextColumn Header="Candidate count" Binding="{Binding CandCountDisplay}" Width="110"/>
