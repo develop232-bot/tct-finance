@@ -247,16 +247,22 @@ public partial class ReportsView : UserControl
 
         ExpHeader.Text = $"Expense Records ({_expList.Count})";
         ExpSub.Text = $"Total: {Formatters.Fmt(totalExp)}";
-        ExpGrid.ItemsSource = _expList.Select(x => new
+        ExpGrid.ItemsSource = _expList.Select(x =>
         {
-            DateFmt = Formatters.Dfmt(x.Date),
-            x.Branch,
-            x.Group,
-            x.Type,
-            WhoDisplay = string.IsNullOrWhiteSpace(x.Who) ? "-" : x.Who,
-            RoleDisplay = string.IsNullOrWhiteSpace(x.Role) ? "-" : x.Role,
-            AmtFmt = Formatters.Fmt(x.Amt),
-            NoteDisplay = string.IsNullOrWhiteSpace(x.Note) ? "-" : x.Note
+            var cols = Formatters.ExpenseColumns(x);
+            return new
+            {
+                DateFmt = Formatters.Dfmt(x.Date),
+                x.Branch,
+                x.Group,
+                x.Type,
+                EmployeeDisplay = cols.EmployeeOrCountry,
+                RoleDisplay = cols.Designation,
+                ClientDisplay = cols.Client,
+                CandCountDisplay = cols.CandidateCount,
+                AmtFmt = Formatters.Fmt(x.Amt),
+                NoteDisplay = string.IsNullOrWhiteSpace(x.Note) ? "-" : x.Note
+            };
         }).ToList();
 
         PlHeader.Text = isMonthly

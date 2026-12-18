@@ -221,8 +221,10 @@
                                 <DataGridTextColumn Header="Branch" Binding="{Binding Branch}" Width="95"/>
                                 <DataGridTextColumn Header="Category" Binding="{Binding Group}" Width="100"/>
                                 <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="100"/>
-                                <DataGridTextColumn Header="Name / Country" Binding="{Binding Who}" Width="140"/>
-                                <DataGridTextColumn Header="Designation" Binding="{Binding Role}" Width="110"/>
+                                <DataGridTextColumn Header="Employee / Country" Binding="{Binding EmployeeDisplay}" Width="140"/>
+                                <DataGridTextColumn Header="Designation" Binding="{Binding RoleDisplay}" Width="110"/>
+                                <DataGridTextColumn Header="Client" Binding="{Binding ClientDisplay}" Width="125"/>
+                                <DataGridTextColumn Header="Candidate count" Binding="{Binding CandCountDisplay}" Width="115"/>
                                 <DataGridTextColumn Header="Amount" Binding="{Binding Amt}" Width="95"/>
                                 <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*"/>
                             </DataGrid.Columns>
@@ -284,8 +286,10 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
                         <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="120"/>
-                        <DataGridTextColumn Header="Employee / Client / Country" Binding="{Binding WhoDisplay}" Width="160"/>
+                        <DataGridTextColumn Header="Employee / Country" Binding="{Binding EmployeeDisplay}" Width="150"/>
                         <DataGridTextColumn Header="Designation" Binding="{Binding RoleDisplay}" Width="110"/>
+                        <DataGridTextColumn Header="Client" Binding="{Binding ClientDisplay}" Width="135"/>
+                        <DataGridTextColumn Header="Candidate count" Binding="{Binding CandCountDisplay}" Width="115"/>
                         <DataGridTextColumn Header="Note" Binding="{Binding NoteDisplay}" Width="*"/>
                         <DataGridTextColumn Header="Amount" Binding="{Binding AmtFmt}" Width="110">
                             <DataGridTextColumn.ElementStyle>

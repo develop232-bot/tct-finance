@@ -41,4 +41,13 @@ public static class Formatters
         }
         return result;
     }
+
+    public static (string EmployeeOrCountry, string Designation, string Client, string CandidateCount) ExpenseColumns(ExpenseRecord x, string empty = "-")
+    {
+        string emp = (x.Group is "Employee" or "Business Trip") && !string.IsNullOrWhiteSpace(x.Who) ? x.Who : empty;
+        string role = x.Group == "Employee" && !string.IsNullOrWhiteSpace(x.Role) ? x.Role : empty;
+        string client = (x.Group is "Candidate" or "Interview Trip") && !string.IsNullOrWhiteSpace(x.Who) ? x.Who : empty;
+        string candCount = x.Group == "Candidate" && !string.IsNullOrWhiteSpace(x.Role) ? x.Role : empty;
+        return (emp, role, client, candCount);
+    }
 }

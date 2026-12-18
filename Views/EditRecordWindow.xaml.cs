@@ -122,7 +122,7 @@ public partial class EditRecordWindow : Window
             if (g == "Utility") _cbWho.Text = string.Empty;
 
             bool showRoleOrCand = g is "Employee" or "Candidate";
-            _lblRole!.Text = g == "Candidate" ? "Candidate name" : "Designation";
+            _lblRole!.Text = g == "Candidate" ? "Candidate count" : "Designation";
             _cellRole.Visibility = showRoleOrCand ? Visibility.Visible : Visibility.Collapsed;
             if (!showRoleOrCand) _tbRole.Text = string.Empty;
         }

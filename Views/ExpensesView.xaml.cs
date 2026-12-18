@@ -69,17 +69,23 @@ public partial class ExpensesView : UserControl
             ExpensesGrid.Visibility = Visibility.Visible;
             EmptyTableText.Visibility = Visibility.Collapsed;
             FooterTotalBar.Visibility = Visibility.Visible;
-            ExpensesGrid.ItemsSource = list.Select(x => new
+            ExpensesGrid.ItemsSource = list.Select(x =>
             {
-                x.Id,
-                x.Date,
-                x.Branch,
-                x.Group,
-                x.Type,
-                WhoDisplay = string.IsNullOrWhiteSpace(x.Who) ? "-" : x.Who,
-                RoleDisplay = string.IsNullOrWhiteSpace(x.Role) ? "-" : x.Role,
-                NoteDisplay = string.IsNullOrWhiteSpace(x.Note) ? "-" : x.Note,
-                AmtFmt = Formatters.Fmt(x.Amt)
+                var cols = Formatters.ExpenseColumns(x);
+                return new
+                {
+                    x.Id,
+                    x.Date,
+                    x.Branch,
+                    x.Group,
+                    x.Type,
+                    EmployeeDisplay = cols.EmployeeOrCountry,
+                    RoleDisplay = cols.Designation,
+                    ClientDisplay = cols.Client,
+                    CandCountDisplay = cols.CandidateCount,
+                    NoteDisplay = string.IsNullOrWhiteSpace(x.Note) ? "-" : x.Note,
+                    AmtFmt = Formatters.Fmt(x.Amt)
+                };
             }).ToList();
         }
 
@@ -137,7 +143,7 @@ public partial class ExpensesView : UserControl
         if (cat == "Utility") WhoInput.Text = string.Empty;
 
         bool showRoleOrCand = cat is "Employee" or "Candidate";
-        RoleLabel.Text = cat == "Candidate" ? "Candidate name" : "Designation";
+        RoleLabel.Text = cat == "Candidate" ? "Candidate count" : "Designation";
         RoleWrap.Visibility = showRoleOrCand ? Visibility.Visible : Visibility.Collapsed;
         RoleInput.IsEnabled = showRoleOrCand;
         if (!showRoleOrCand) RoleInput.Text = string.Empty;
@@ -289,7 +295,23 @@ public partial class ExpensesView : UserControl
             {
                 var fileName = System.IO.Path.GetFileName(dlg.FileName);
                 UploadPreviewTitle.Text = $"{fileName} — {items.Count} row(s) | Total: {Formatters.Fmt(items.Sum(x => x.Amt))}";
-                UploadPreviewGrid.ItemsSource = items;
+                UploadPreviewGrid.ItemsSource = items.Select(x =>
+                {
+                    var cols = Formatters.ExpenseColumns(x);
+                    return new
+                    {
+                        x.Date,
+                        x.Branch,
+                        x.Group,
+                        x.Type,
+                        EmployeeDisplay = cols.EmployeeOrCountry,
+                        RoleDisplay = cols.Designation,
+                        ClientDisplay = cols.Client,
+                        CandCountDisplay = cols.CandidateCount,
+                        x.Amt,
+                        x.Note
+                    };
+                }).ToList();
                 UploadPreviewPanel.Visibility = Visibility.Visible;
                 SubmitUploadBtn.Content = $"✓ Submit ({items.Count})";
                 SubmitUploadBtn.IsEnabled = true;
